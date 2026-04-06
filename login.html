@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Blockchain Voting System</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="js/api-helper.js"></script>
+</head>
+<body class="auth-page">
+    <div class="auth-container">
+        <div class="auth-header">
+            <a href="index.html" class="back-home">
+                <i class="fas fa-arrow-left"></i> Back to Home
+            </a>
+            <div class="auth-brand">
+                <i class="fas fa-vote-yea"></i>
+                <span>BlockVote</span>
+            </div>
+            <h1 class="auth-title">Secure Login</h1>
+            <p class="auth-subtitle">Access your voting account or admin panel</p>
+        </div>
+
+        <div class="auth-tabs">
+            <button class="tab-btn active" onclick="switchTab('voter')" id="tab-voter">
+                <i class="fas fa-user"></i> Voter Login
+            </button>
+            <button class="tab-btn" onclick="switchTab('admin')" id="tab-admin">
+                <i class="fas fa-user-shield"></i> Admin Login
+            </button>
+        </div>
+
+        <!-- Voter Login Form -->
+        <div class="auth-form active" id="voter-form">
+            <form id="voterLoginForm" onsubmit="loginVoter(event)">
+                <div class="form-group">
+                    <label for="voter-email">
+                        <i class="fas fa-envelope"></i> Email Address
+                    </label>
+                    <input type="email" id="voter-email" name="email" required 
+                           placeholder="Enter your registered email">
+                    <div class="error-message" id="voter-email-error"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="voter-password">
+                        <i class="fas fa-lock"></i> Password
+                    </label>
+                    <div class="password-input">
+                        <input type="password" id="voter-password" name="password" required 
+                               placeholder="Enter your password">
+                        <button type="button" class="toggle-password" onclick="togglePassword('voter')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                    <div class="error-message" id="voter-password-error"></div>
+                </div>
+
+                <div class="form-options">
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="remember" id="voter-remember">
+                        <span>Remember me</span>
+                    </label>
+                    <a href="#" class="forgot-password">Forgot Password?</a>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block">
+                    <i class="fas fa-sign-in-alt"></i> Login as Voter
+                </button>
+
+                <div class="auth-links">
+                    <p>Don't have an account? <a href="register.html">Register here</a></p>
+                </div>
+            </form>
+        </div>
+
+        <!-- Admin Login Form -->
+        <div class="auth-form" id="admin-form">
+            <form id="adminLoginForm" onsubmit="loginAdmin(event)">
+                <div class="form-group">
+                    <label for="admin-username">
+                        <i class="fas fa-user-cog"></i> Admin Username
+                    </label>
+                    <input type="text" id="admin-username" name="username" required 
+                           placeholder="Enter admin username">
+                    <div class="error-message" id="admin-username-error"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="admin-password">
+                        <i class="fas fa-key"></i> Admin Password
+                    </label>
+                    <div class="password-input">
+                        <input type="password" id="admin-password" name="password" required 
+                               placeholder="Enter admin password">
+                        <button type="button" class="toggle-password" onclick="togglePassword('admin')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                    <div class="error-message" id="admin-password-error"></div>
+                </div>
+
+                <div class="form-options">
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="remember" id="admin-remember">
+                        <span>Remember this device</span>
+                    </label>
+                </div>
+
+                <button type="submit" class="btn btn-warning btn-block">
+                    <i class="fas fa-shield-alt"></i> Login as Admin
+                </button>
+
+                <div class="admin-warning">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <p>Admin access is restricted to authorized personnel only.</p>
+                </div>
+            </form>
+        </div>
+
+        <!-- Security Features -->
+        <div class="security-features">
+            <h3><i class="fas fa-shield-alt"></i> Security Features</h3>
+            <ul>
+                <li><i class="fas fa-check-circle"></i> End-to-end encryption</li>
+                <li><i class="fas fa-check-circle"></i> Two-factor authentication ready</li>
+                <li><i class="fas fa-check-circle"></i> Session timeout protection</li>
+                <li><i class="fas fa-check-circle"></i> Blockchain-backed audit trail</li>
+            </ul>
+        </div>
+
+        <!-- Login Status -->
+        <div class="login-status" id="login-status">
+            <!-- Messages will appear here -->
+        </div>
+    </div>
+
+    <script>
+        let currentTab = 'voter';
+
+        if (window.location.protocol === 'file:' && typeof window.getProjectRootUrl === 'function') {
+            window.location.replace(window.getProjectRootUrl() + 'public/login.html');
+        }
+
+        // Helper function to get the correct API URL
+        function getApiUrl(endpoint) {
+            // From public directory, api is one level up then into api folder
+            // /voting_system/public/ -> ../api/ -> /voting_system/api/
+            return '../api/' + endpoint;
+        }
+
+        function switchTab(tab) {
+            currentTab = tab;
+            
+            // Update tabs
+            document.getElementById('tab-voter').classList.toggle('active', tab === 'voter');
+            document.getElementById('tab-admin').classList.toggle('active', tab === 'admin');
+            
+            // Update forms
+            document.getElementById('voter-form').classList.toggle('active', tab === 'voter');
+            document.getElementById('admin-form').classList.toggle('active', tab === 'admin');
+            
+            // Clear any existing messages
+            clearMessages();
+        }
+
+        function togglePassword(type) {
+            const passwordField = document.getElementById(`${type}-password`);
+            const toggleBtn = passwordField.nextElementSibling.querySelector('i');
+            
+            if (passwordField.type === 'password') {
+                passwordField.type = 'text';
+                toggleBtn.classList.remove('fa-eye');
+                toggleBtn.classList.add('fa-eye-slash');
+            } else {
+                passwordField.type = 'password';
+                toggleBtn.classList.remove('fa-eye-slash');
+                toggleBtn.classList.add('fa-eye');
+            }
+        }
+
+        function showMessage(type, message) {
+            const statusDiv = document.getElementById('login-status');
+            statusDiv.innerHTML = `
+                <div class="message ${type}">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            statusDiv.style.display = 'block';
+            
+            // Redirect is handled by the individual login functions
+            // Don't redirect here to avoid conflicts
+        }
+
+        function clearMessages() {
+            const statusDiv = document.getElementById('login-status');
+            statusDiv.innerHTML = '';
+            statusDiv.style.display = 'none';
+            
+            // Clear error messages
+            document.querySelectorAll('.error-message').forEach(el => {
+                el.textContent = '';
+            });
+        }
+
+        async function loginVoter(event) {
+            event.preventDefault();
+            clearMessages();
+            
+            const form = event.target;
+            const formData = {
+                email: form.email.value,
+                password: form.password.value
+            };
+            
+            // Basic validation
+            if (!formData.email || !formData.password) {
+                showMessage('error', 'Please fill in all fields');
+                return;
+            }
+            
+            try {
+                const response = await fetch(getApiUrl('auth.php?action=login'), {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showMessage('success', 'Login successful! Redirecting...');
+                    
+                    // Store remember me preference
+                    if (document.getElementById('voter-remember').checked) {
+                        localStorage.setItem('remember_voter', 'true');
+                    }
+                    
+                    // Store voter info in session storage
+                    sessionStorage.setItem('voter_id', data.data.voter_id);
+                    sessionStorage.setItem('has_voted', data.data.has_voted);
+                    
+                    // Redirect to voter dashboard
+                    setTimeout(() => {
+                        window.location.href = 'vote.html';
+                    }, 1500);
+                    
+                } else {
+                    showMessage('error', data.error || 'Login failed');
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                showMessage('error', 'Network error. Please try again.');
+            }
+        }
+
+        async function loginAdmin(event) {
+            event.preventDefault();
+            clearMessages();
+            
+            const form = event.target;
+            const formData = {
+                username: form.username.value,
+                password: form.password.value
+            };
+            
+            // Basic validation
+            if (!formData.username || !formData.password) {
+                showMessage('error', 'Please fill in all fields');
+                return;
+            }
+            
+            console.log('Admin login attempt with:', formData);
+            
+            try {
+                const response = await fetch(getApiUrl('auth.php?action=login'), {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                console.log('Response status:', response.status);
+                const data = await response.json();
+                console.log('Response data:', data);
+                
+                if (data.success) {
+                    showMessage('success', 'Admin login successful! Redirecting...');
+                    
+                    // Store admin info in session storage
+                    sessionStorage.setItem('admin_username', data.data.username);
+                    sessionStorage.setItem('admin_role', data.data.role);
+                    
+                    // Redirect to admin dashboard
+                    setTimeout(() => {
+                        window.location.href = 'admin.html';
+                    }, 1500);
+                    
+                } else {
+                    showMessage('error', data.error || 'Admin login failed');
+                }
+            } catch (error) {
+                console.error('Admin login error:', error);
+                showMessage('error', 'Network error. Please try again. Details: ' + error.message);
+            }
+        }
+
+        // Check if already logged in
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check for voter session
+            fetch(getApiUrl('auth.php?action=check_session'), {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    if (data.data.user_type === 'voter') {
+                        window.location.href = 'vote.html';
+                    } else if (data.data.user_type === 'admin') {
+                        window.location.href = 'admin.html';
+                    }
+                }
+            })
+            .catch(error => console.error('Session check error:', error));
+            
+            // Restore remember me
+            if (localStorage.getItem('remember_voter') === 'true') {
+                document.getElementById('voter-remember').checked = true;
+            }
+        });
+    </script>
+</body>
+</html>

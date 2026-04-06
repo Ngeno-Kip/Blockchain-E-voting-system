@@ -1,0 +1,43 @@
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+config/*.local.php
+config/*.secret.php
+
+# IDE and editor files
+.vscode/
+.idea/
+*.code-workspace
+*.swp
+*.swo
+*.bak
+*.orig
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Logs, caches, and temporary files
+*.log
+*.tmp
+*.cache
+.phpunit.result.cache
+coverage/
+tmp/
+temp/
+cache/
+
+# Runtime or generated storage
+storage/
+uploads/
+public/uploads/
+public/tmp/
+
+# Dependency directories
+vendor/
+node_modules/
+
+# Test output
+tests/_output/

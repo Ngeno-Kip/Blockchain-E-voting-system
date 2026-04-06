@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blockchain Voting System</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="js/api-helper.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <i class="fas fa-vote-yea"></i>
+                <span>BlockVote</span>
+            </div>
+            <div class="nav-links">
+                <a href="#home" class="nav-link active">Home</a>
+                <a href="#about" class="nav-link">About</a>
+                <a href="#features" class="nav-link">Features</a>
+                
+                <!-- Voter Navigation (Hidden by default) -->
+                <div id="voter-nav" style="display: none; display: flex; align-items: center; gap: 1rem;">
+                    <span id="voter-greeting" class="nav-text"></span>
+                    <a href="vote.html" class="btn btn-primary" onclick="goToVoting()">
+                        <i class="fas fa-vote-yea"></i> Continue Voting
+                    </a>
+                    <button onclick="logoutVoter()" class="btn-logout">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </div>
+                
+                <!-- Guest Navigation (Default) -->
+                <div id="guest-nav">
+                    <a href="login.html" class="nav-link">Login</a>
+                    <a href="registration-choice.html" class="nav-link btn-register">Register</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        <!-- Hero Section -->
+        <section id="home" class="hero-section">
+            <div class="hero-content">
+                <h1 class="hero-title">Secure Blockchain-Based Voting System</h1>
+                <p class="hero-subtitle">Immutable, Transparent, and Anonymous Electronic Voting</p>
+                <div class="hero-buttons">
+                    <a href="vote.html" class="btn btn-primary">Cast Your Vote</a>
+                    <a href="#features" class="btn btn-secondary">Learn More</a>
+                </div>
+                <div class="hero-stats">
+                    <div class="stat-item">
+                        <i class="fas fa-shield-alt"></i>
+                        <span class="stat-number" id="total-blocks">0</span>
+                        <span class="stat-label">Blocks Secured</span>
+                    </div>
+                    <div class="stat-item">
+                        <i class="fas fa-users"></i>
+                        <span class="stat-number" id="total-votes">0</span>
+                        <span class="stat-label">Votes Cast</span>
+                    </div>
+                    <div class="stat-item">
+                        <i class="fas fa-check-circle"></i>
+                        <span class="stat-number" id="total-elections">0</span>
+                        <span class="stat-label">Elections</span>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="blockchain-visual">
+                    <div class="block" style="--delay: 0s">Block #1</div>
+                    <div class="block" style="--delay: 1s">Block #2</div>
+                    <div class="block" style="--delay: 2s">Block #3</div>
+                    <div class="block" style="--delay: 3s">Block #4</div>
+                    <div class="connection"></div>
+                    <div class="connection"></div>
+                    <div class="connection"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section id="features" class="features-section">
+            <h2 class="section-title">Why Choose Blockchain Voting?</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-lock"></i>
+                    </div>
+                    <h3 class="feature-title">Immutable Votes</h3>
+                    <p class="feature-description">
+                        Once recorded on the blockchain, votes cannot be altered or deleted, ensuring the integrity of the election.
+                    </p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-user-secret"></i>
+                    </div>
+                    <h3 class="feature-title">Voter Anonymity</h3>
+                    <p class="feature-description">
+                        Your identity is protected through cryptographic hashing while maintaining vote authenticity.
+                    </p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-eye"></i>
+                    </div>
+                    <h3 class="feature-title">Transparency</h3>
+                    <p class="feature-description">
+                        Anyone can verify the election results without compromising voter privacy.
+                    </p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-bolt"></i>
+                    </div>
+                    <h3 class="feature-title">Real-time Results</h3>
+                    <p class="feature-description">
+                        View live election results as votes are cast and securely recorded on the blockchain.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- How It Works -->
+        <section id="about" class="how-it-works">
+            <h2 class="section-title">How It Works</h2>
+            <div class="steps-container">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h3>Voter Registration</h3>
+                        <p>Register with your details and receive a unique voter ID and cryptographic keys.</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h3>Identity Verification</h3>
+                        <p>Administrators verify your identity to ensure one-person-one-vote principle.</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h3>Cast Your Vote</h3>
+                        <p>Select your candidate and sign your vote with your digital signature.</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">4</div>
+                    <div class="step-content">
+                        <h3>Blockchain Recording</h3>
+                        <p>Your encrypted vote is added to a new block in the blockchain.</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">5</div>
+                    <div class="step-content">
+                        <h3>Result Verification</h3>
+                        <p>Verify that your vote was counted without revealing your choice.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Current Elections -->
+        <section class="elections-section">
+            <h2 class="section-title">Current Elections</h2>
+            <div class="elections-container" id="current-elections">
+                <div class="loading">Loading elections...</div>
+            </div>
+        </section>
+
+        <!-- Blockchain Explorer Preview -->
+        <section class="explorer-section">
+            <h2 class="section-title">Blockchain Explorer</h2>
+            <div class="explorer-preview">
+                <div class="blockchain-view">
+                    <div class="block-header">
+                        <h3>Latest Blocks</h3>
+                        <button onclick="refreshBlockchain()" class="btn-refresh">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                    </div>
+                    <div class="blocks-list" id="blocks-list">
+                        <!-- Blocks will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Candidate Portal Section -->
+        <section class="candidate-portal-section">
+            <h2 class="section-title">Run for Office</h2>
+            <div class="candidate-portal-content">
+                <div class="candidate-info">
+                    <h3>Become a Candidate</h3>
+                    <p>Join the election as a candidate and compete for office with transparency and fairness.</p>
+                    
+                    <div class="eligibility-requirements">
+                        <h4><i class="fas fa-check-circle"></i> Eligibility Requirements:</h4>
+                        <ul>
+                            <li><i class="fas fa-graduation-cap"></i> Must hold a Bachelor's degree (BSc) or equivalent</li>
+                            <li><i class="fas fa-birthday-cake"></i> Must be at least 21 years old</li>
+                            <li><i class="fas fa-users"></i> Must be a registered member of a political party</li>
+                            <li><i class="fas fa-heart"></i> Must have good conduct and no criminal record</li>
+                            <li><i class="fas fa-credit-card"></i> Registration fee: 1000 USD (non-refundable)</li>
+                        </ul>
+                    </div>
+
+                    <div class="candidate-benefits">
+                        <h4><i class="fas fa-star"></i> Candidate Dashboard Features:</h4>
+                        <ul>
+                            <li>Real-time vote tracking and analytics</li>
+                            <li>Campaign management tools</li>
+                            <li>Voter demographics and insights</li>
+                            <li>Secure blockchain verification</li>
+                            <li>Vote dispute resolution</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="candidate-actions">
+                    <div class="action-card">
+                        <i class="fas fa-user-plus"></i>
+                        <h4>New Candidate?</h4>
+                        <p>Register now and complete the eligibility verification process</p>
+                        <a href="candidate-register.html?tab=register" class="btn btn-primary">
+                            <i class="fas fa-pen-fancy"></i> Register as Candidate
+                        </a>
+                    </div>
+
+                    <div class="action-card">
+                        <i class="fas fa-sign-in-alt"></i>
+                        <h4>Existing Candidate?</h4>
+                        <p>Login to your dashboard and monitor your campaign in real-time</p>
+                        <a href="candidate-register.html?tab=login" class="btn btn-primary">
+                            <i class="fas fa-key"></i> Candidate Login
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>BlockVote</h3>
+                <p>A secure blockchain-based electronic voting system for academic institutions and organizations.</p>
+            </div>
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <ul>
+                    <li><a href="login.html">Voter Login</a></li>
+                    <li><a href="admin.html">Admin Panel</a></li>
+                    <li><a href="#features">Features</a></li>
+                    <li><a href="#about">How It Works</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Contact</h3>
+                <ul>
+                    <li><i class="fas fa-envelope"></i> support@blockvote.edu</li>
+                    <li><i class="fas fa-phone"></i> +1 (555) 123-4567</li>
+                    <li><i class="fas fa-map-marker-alt"></i> Computer Science Department</li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2024 BlockVote - Blockchain Voting System. Academic Project for BSc IT.</p>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script>
+        let currentVoter = null;
+
+        // Helper function to get API URL
+        function getApiUrl(endpoint) {
+            return './api/' + endpoint;
+        }
+
+        // Check if voter is logged in
+        async function checkVoterAuth() {
+            try {
+                const response = await fetch(getApiUrl('auth.php?action=check_session'), {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success && data.data.user_type === 'voter') {
+                    currentVoter = data.data;
+                    showVoterNav();
+                    return true;
+                } else {
+                    showGuestNav();
+                    return false;
+                }
+            } catch (error) {
+                console.error('Auth check error:', error);
+                showGuestNav();
+                return false;
+            }
+        }
+
+        function showVoterNav() {
+            document.getElementById('voter-nav').style.display = 'flex';
+            document.getElementById('guest-nav').style.display = 'none';
+            
+            if (currentVoter) {
+                document.getElementById('voter-greeting').textContent = 
+                    `Welcome, ${currentVoter.full_name || 'Voter'}!`;
+            }
+        }
+
+        function showGuestNav() {
+            document.getElementById('voter-nav').style.display = 'none';
+            document.getElementById('guest-nav').style.display = 'flex';
+        }
+
+        function goToVoting() {
+            window.location.href = 'vote.html';
+        }
+
+        function logoutVoter() {
+            if (confirm('Are you sure you want to logout?')) {
+                fetch(getApiUrl('auth.php?action=logout'), {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                })
+                .then(() => {
+                    currentVoter = null;
+                    showGuestNav();
+                    window.location.href = 'index.html';
+                })
+                .catch(error => {
+                    console.error('Logout error:', error);
+                    window.location.href = 'index.html';
+                });
+            }
+        }
+        
+        // Load blockchain stats
+        async function loadStats() {
+            try {
+                const response = await fetch('/api/admin.php?action=get_blockchain_stats', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success) {
+                        document.getElementById('total-blocks').textContent = 
+                            data.data.blockchain_stats.total_blocks;
+                        document.getElementById('total-votes').textContent = 
+                            data.data.blockchain_stats.total_transactions;
+                        
+                        // Load elections count
+                  const electionsResponse = await fetch('../api/admin.php?action=get_elections', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            }
+                        });
+                        
+                        if (electionsResponse.ok) {
+                            const electionsData = await electionsResponse.json();
+                            if (electionsData.success) {
+                                document.getElementById('total-elections').textContent = 
+                                    electionsData.data.count;
+                            }
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+        
+        // Load current elections
+        async function loadCurrentElections() {
+            try {
+                  const response = await fetch('../api/admin.php?action=get_elections', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ status: 'ongoing' })
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    const container = document.getElementById('current-elections');
+                    
+                    if (data.success && data.data.elections.length > 0) {
+                        container.innerHTML = data.data.elections.map(election => `
+                            <div class="election-card">
+                                <div class="election-header">
+                                    <h3>${election.election_name}</h3>
+                                    <span class="election-status status-${election.status}">
+                                        ${election.status}
+                                    </span>
+                                </div>
+                                <p class="election-description">${election.description || 'No description'}</p>
+                                <div class="election-details">
+                                    <div class="detail">
+                                        <i class="fas fa-calendar-start"></i>
+                                        <span>Starts: ${new Date(election.start_date).toLocaleDateString()}</span>
+                                    </div>
+                                    <div class="detail">
+                                        <i class="fas fa-calendar-end"></i>
+                                        <span>Ends: ${new Date(election.end_date).toLocaleDateString()}</span>
+                                    </div>
+                                    <div class="detail">
+                                        <i class="fas fa-users"></i>
+                                        <span>Candidates: ${election.candidate_count}</span>
+                                    </div>
+                                </div>
+                                <a href="vote.html?election=${election.election_id}" class="btn-vote-now">
+                                    <i class="fas fa-vote-yea"></i> Vote Now
+                                </a>
+                            </div>
+                        `).join('');
+                    } else {
+                        container.innerHTML = `
+                            <div class="no-elections">
+                                <i class="fas fa-calendar-times"></i>
+                                <h3>No Active Elections</h3>
+                                <p>Check back later for upcoming elections</p>
+                            </div>
+                        `;
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading elections:', error);
+            }
+        }
+        
+        // Load recent blocks
+        async function loadRecentBlocks() {
+            try {
+                const response = await fetch('/api/blocks.php');
+                if (response.ok) {
+                    const blocks = await response.json();
+                    const container = document.getElementById('blocks-list');
+                    
+                    if (blocks.length > 0) {
+                        const recentBlocks = blocks.slice(-5).reverse(); // Get last 5 blocks
+                        container.innerHTML = recentBlocks.map(block => `
+                            <div class="block-item">
+                                <div class="block-header-info">
+                                    <span class="block-number">Block #${block.block_id}</span>
+                                    <span class="block-time">${new Date(block.timestamp).toLocaleTimeString()}</span>
+                                </div>
+                                <div class="block-hash">
+                                    <span class="hash-label">Hash:</span>
+                                    <code class="hash-value">${block.block_hash.substring(0, 20)}...</code>
+                                </div>
+                                <div class="block-transactions">
+                                    <i class="fas fa-exchange-alt"></i>
+                                    <span>${block.transactions_count} transactions</span>
+                                </div>
+                            </div>
+                        `).join('');
+                    } else {
+                        container.innerHTML = '<div class="no-blocks">No blocks yet</div>';
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading blocks:', error);
+            }
+        }
+        
+        function refreshBlockchain() {
+            loadRecentBlocks();
+            loadStats();
+        }
+        
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Check if voter is logged in
+            await checkVoterAuth();
+            
+            loadStats();
+            loadCurrentElections();
+            loadRecentBlocks();
+            
+            // Auto-refresh every 30 seconds
+            setInterval(loadStats, 30000);
+            setInterval(loadRecentBlocks, 30000);
+        });
+    </script>
+</body>
+</html>

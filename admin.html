@@ -1,0 +1,4010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Blockchain Voting System</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="js/api-helper.js"></script>
+</head>
+<body>
+    <div class="admin-layout">
+        <!-- Sidebar -->
+        <aside class="admin-sidebar">
+            <div class="sidebar-header">
+                <div class="admin-brand">
+                    <i class="fas fa-vote-yea"></i>
+                    <h2>BlockVote Admin</h2>
+                </div>
+                <div class="admin-status" id="admin-status">
+                    <i class="fas fa-circle"></i>
+                    <span>Online</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <h3>Dashboard</h3>
+                    <a href="#dashboard" class="nav-item active" onclick="switchView('dashboard')">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>Overview</span>
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <h3>Election Management</h3>
+                    <a href="#elections" class="nav-item" onclick="switchView('elections')">
+                        <i class="fas fa-vote-yea"></i>
+                        <span>Elections</span>
+                    </a>
+                    <a href="#candidates" class="nav-item" onclick="switchView('candidates')">
+                        <i class="fas fa-users"></i>
+                        <span>Candidates</span>
+                    </a>
+                    <a href="#results" class="nav-item" onclick="switchView('results')">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>Results</span>
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <h3>Voter Management</h3>
+                    <a href="#voters" class="nav-item" onclick="switchView('voters')">
+                        <i class="fas fa-user-friends"></i>
+                        <span>Voters</span>
+                    </a>
+                    <a href="#verification" class="nav-item" onclick="switchView('verification')">
+                        <i class="fas fa-user-check"></i>
+                        <span>Verification</span>
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <h3>Blockchain</h3>
+                    <a href="#blocks" class="nav-item" onclick="switchView('blocks')">
+                        <i class="fas fa-link"></i>
+                        <span>Blocks</span>
+                    </a>
+                    <a href="#transactions" class="nav-item" onclick="switchView('transactions')">
+                        <i class="fas fa-exchange-alt"></i>
+                        <span>Transactions</span>
+                    </a>
+                    <a href="#audit" class="nav-item" onclick="switchView('audit')">
+                        <i class="fas fa-clipboard-list"></i>
+                        <span>Audit Logs</span>
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <h3>System</h3>
+                    <a href="#settings" class="nav-item" onclick="switchView('settings')">
+                        <i class="fas fa-cog"></i>
+                        <span>Settings</span>
+                    </a>
+                    <a href="#help" class="nav-item" onclick="switchView('help')">
+                        <i class="fas fa-question-circle"></i>
+                        <span>Help & Support</span>
+                    </a>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="admin-profile">
+                    <div class="profile-avatar" id="admin-avatar">
+                        <i class="fas fa-user-shield"></i>
+                    </div>
+                    <div class="profile-info">
+                        <strong id="admin-name">Loading...</strong>
+                        <small id="admin-role">Administrator</small>
+                    </div>
+                </div>
+                <button class="btn-logout" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="admin-main">
+            <!-- Top Bar -->
+            <header class="admin-topbar">
+                <div class="topbar-left">
+                    <button class="sidebar-toggle" onclick="toggleSidebar()">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h1 id="page-title">Dashboard</h1>
+                </div>
+                <div class="topbar-right">
+                    <div class="topbar-stats">
+                        <div class="stat-item">
+                            <i class="fas fa-server"></i>
+                            <span id="stat-blocks">0</span>
+                            <small>Blocks</small>
+                        </div>
+                        <div class="stat-item">
+                            <i class="fas fa-vote-yea"></i>
+                            <span id="stat-votes">0</span>
+                            <small>Votes</small>
+                        </div>
+                        <div class="stat-item">
+                            <i class="fas fa-users"></i>
+                            <span id="stat-voters">0</span>
+                            <small>Voters</small>
+                        </div>
+                    </div>
+                    <div class="system-time" id="system-time">
+                        <i class="fas fa-clock"></i>
+                        <span>Loading...</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content Area -->
+            <div class="admin-content">
+                <!-- Dashboard View -->
+                <div class="view-container active" id="view-dashboard">
+                    <div class="dashboard-grid">
+                        <!-- Quick Stats -->
+                        <div class="dashboard-card stat-card">
+                            <div class="card-header">
+                                <h3><i class="fas fa-tachometer-alt"></i> System Overview</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="quick-stats">
+                                    <div class="quick-stat">
+                                        <i class="fas fa-vote-yea"></i>
+                                        <div>
+                                            <span class="stat-value" id="active-elections">0</span>
+                                            <span class="stat-label">Active Elections</span>
+                                        </div>
+                                    </div>
+                                    <div class="quick-stat">
+                                        <i class="fas fa-user-check"></i>
+                                        <div>
+                                            <span class="stat-value" id="verified-voters">0</span>
+                                            <span class="stat-label">Verified Voters</span>
+                                        </div>
+                                    </div>
+                                    <div class="quick-stat">
+                                        <i class="fas fa-check-circle"></i>
+                                        <div>
+                                            <span class="stat-value" id="votes-cast">0</span>
+                                            <span class="stat-label">Votes Cast</span>
+                                        </div>
+                                    </div>
+                                    <div class="quick-stat">
+                                        <i class="fas fa-users"></i>
+                                        <div>
+                                            <span class="stat-value" id="verified-candidates">0</span>
+                                            <span class="stat-label">Verified Candidates</span>
+                                        </div>
+                                    </div>
+                                    <div class="quick-stat">
+                                        <i class="fas fa-shield-alt"></i>
+                                        <div>
+                                            <span class="stat-value" id="chain-valid">Yes</span>
+                                            <span class="stat-label">Chain Valid</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Recent Activity -->
+                        <div class="dashboard-card">
+                            <div class="card-header">
+                                <h3><i class="fas fa-history"></i> Recent Activity</h3>
+                                <button class="btn-refresh" onclick="loadRecentActivity()">
+                                    <i class="fas fa-sync-alt"></i>
+                                </button>
+                            </div>
+                            <div class="card-body">
+                                <div class="activity-list" id="activity-list">
+                                    <div class="activity-item">
+                                        <i class="fas fa-spinner fa-spin"></i>
+                                        <span>Loading activity...</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Blockchain Status -->
+                        <div class="dashboard-card">
+                            <div class="card-header">
+                                <h3><i class="fas fa-link"></i> Blockchain Status</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="blockchain-status">
+                                    <div class="status-item">
+                                        <span>Chain Height:</span>
+                                        <strong id="chain-height">0</strong>
+                                    </div>
+                                    <div class="status-item">
+                                        <span>Last Block:</span>
+                                        <code id="last-block">0000...</code>
+                                    </div>
+                                    <div class="status-item">
+                                        <span>Difficulty:</span>
+                                        <strong id="chain-difficulty">4</strong>
+                                    </div>
+                                    <div class="status-item">
+                                        <span>Integrity Check:</span>
+                                        <span class="status-badge success" id="integrity-status">Valid</span>
+                                    </div>
+                                </div>
+                                <div class="blockchain-actions">
+                                    <button class="btn btn-primary" onclick="validateChain()">
+                                        <i class="fas fa-check-double"></i> Validate Chain
+                                    </button>
+                                    <button class="btn btn-secondary" onclick="viewBlocks()">
+                                        <i class="fas fa-search"></i> Explore Blocks
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quick Actions -->
+                        <div class="dashboard-card">
+                            <div class="card-header">
+                                <h3><i class="fas fa-bolt"></i> Quick Actions</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="quick-actions">
+                                    <button class="action-btn" onclick="showCreateElectionModal()">
+                                        <i class="fas fa-plus-circle"></i>
+                                        <span>Create Election</span>
+                                    </button>
+                                    <button class="action-btn" onclick="showVerifyVoterModal()">
+                                        <i class="fas fa-user-check"></i>
+                                        <span>Verify Voter</span>
+                                    </button>
+                                    <button class="action-btn" onclick="showAddCandidateModal()">
+                                        <i class="fas fa-user-plus"></i>
+                                        <span>Add Candidate</span>
+                                    </button>
+                                    <button class="action-btn" onclick="showViewResults()">
+                                        <i class="fas fa-chart-pie"></i>
+                                        <span>View Results</span>
+                                    </button>
+                                    <button class="action-btn" onclick="showExportData()">
+                                        <i class="fas fa-download"></i>
+                                        <span>Export Data</span>
+                                    </button>
+                                    <button class="action-btn" onclick="showSystemLogs()">
+                                        <i class="fas fa-file-alt"></i>
+                                        <span>System Logs</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Election Status -->
+                        <div class="dashboard-card wide">
+                            <div class="card-header">
+                                <h3><i class="fas fa-calendar-alt"></i> Election Status</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="election-timeline" id="election-timeline">
+                                    <div class="timeline-item">
+                                        <div class="timeline-marker"></div>
+                                        <div class="timeline-content">
+                                            <h4>No elections found</h4>
+                                            <p>Create your first election to get started</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- System Health -->
+                        <div class="dashboard-card">
+                            <div class="card-header">
+                                <h3><i class="fas fa-heartbeat"></i> System Health</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="health-metrics">
+                                    <div class="metric">
+                                        <div class="metric-label">Database</div>
+                                        <div class="metric-bar">
+                                            <div class="metric-fill" style="width: 95%"></div>
+                                        </div>
+                                        <div class="metric-value">95%</div>
+                                    </div>
+                                    <div class="metric">
+                                        <div class="metric-label">API Response</div>
+                                        <div class="metric-bar">
+                                            <div class="metric-fill" style="width: 98%"></div>
+                                        </div>
+                                        <div class="metric-value">98%</div>
+                                    </div>
+                                    <div class="metric">
+                                        <div class="metric-label">Uptime</div>
+                                        <div class="metric-bar">
+                                            <div class="metric-fill" style="width: 99.9%"></div>
+                                        </div>
+                                        <div class="metric-value">99.9%</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Elections View -->
+                <div class="view-container" id="view-elections">
+                    <div class="view-header">
+                        <h2><i class="fas fa-vote-yea"></i> Election Management</h2>
+                        <button class="btn btn-primary" onclick="showCreateElectionModal()">
+                            <i class="fas fa-plus"></i> Create Election
+                        </button>
+                    </div>
+                    
+                    <div class="elections-table-container">
+                        <table class="data-table" id="elections-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Election Name</th>
+                                    <th>Status</th>
+                                    <th>Start Date</th>
+                                    <th>End Date</th>
+                                    <th>Candidates</th>
+                                    <th>Votes</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="elections-table-body">
+                                <tr>
+                                    <td colspan="8" class="loading-row">
+                                        <i class="fas fa-spinner fa-spin"></i> Loading elections...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Voters View -->
+                <div class="view-container" id="view-voters">
+                    <div class="view-header">
+                        <h2><i class="fas fa-user-friends"></i> Voter Management</h2>
+                        <div class="view-actions">
+                            <input type="text" class="search-input" placeholder="Search voters..." 
+                                   oninput="searchVoters(this.value)">
+                            <button class="btn btn-secondary" onclick="exportVoters()">
+                                <i class="fas fa-download"></i> Export
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="voters-table-container">
+                        <table class="data-table" id="voters-table">
+                            <thead>
+                                <tr>
+                                    <th>Voter ID</th>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Status</th>
+                                    <th>Registration</th>
+                                    <th>Has Voted</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="voters-table-body">
+                                <tr>
+                                    <td colspan="7" class="loading-row">
+                                        <i class="fas fa-spinner fa-spin"></i> Loading voters...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Candidates View -->
+                <div class="view-container" id="view-candidates">
+                    <div class="view-header">
+                        <h2><i class="fas fa-users"></i> Candidate Management</h2>
+                        <div class="view-actions">
+                            <select class="select-input" id="candidates-status-filter" onchange="loadCandidates()">
+                                <option value="all">All Candidates</option>
+                                <option value="pending">Pending Verification</option>
+                                <option value="verified">Verified</option>
+                                <option value="rejected">Rejected</option>
+                            </select>
+                            <input type="text" class="search-input" placeholder="Search candidates..." 
+                                   oninput="searchCandidates(this.value)">
+                            <button class="btn btn-secondary" onclick="exportCandidates()">
+                                <i class="fas fa-download"></i> Export
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="candidates-table-container">
+                        <table class="data-table" id="candidates-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Party</th>
+                             <th>Status</th>
+                             <th>Payment</th>
+                             <th>Eligibility</th>
+                             <th>Assigned Election</th>
+                             <th>Registration Date</th>
+                             <th>Actions</th>
+                         </tr>
+                            </thead>
+                            <tbody id="candidates-table-body">
+                                <tr>
+                                    <td colspan="9" class="loading-row">
+                                        <i class="fas fa-spinner fa-spin"></i> Loading candidates...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Results View -->
+                <div class="view-container" id="view-results">
+                    <div class="view-header">
+                        <h2><i class="fas fa-chart-bar"></i> Election Results</h2>
+                        <div class="view-actions">
+                            <select class="select-input" id="results-election-select" onchange="loadElectionResults(this.value)">
+                                <option value="">Select Election</option>
+                            </select>
+                            <button class="btn btn-primary" onclick="generateResultsReport()">
+                                <i class="fas fa-file-pdf"></i> Generate Report
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="results-container" id="results-container">
+                        <div class="no-results">
+                            <i class="fas fa-chart-pie"></i>
+                            <h3>Select an election to view results</h3>
+                            <p>Results are calculated from the blockchain data and are immutable.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Add more view containers for other sections as needed -->
+                <div class="view-container" id="view-blocks">
+                    <div class="view-header">
+                        <h2><i class="fas fa-link"></i> Blockchain Explorer</h2>
+                        <button class="btn btn-secondary" onclick="refreshBlocks()">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                    </div>
+                    
+                    <div class="blocks-container" id="blocks-container">
+                        <!-- Blocks will be loaded here -->
+                    </div>
+                </div>
+
+                <div class="view-container" id="view-transactions">
+                    <div class="view-header">
+                        <h2><i class="fas fa-exchange-alt"></i> Vote Transactions</h2>
+                        <div class="view-actions">
+                            <input type="text" class="search-input" id="transactions-search" placeholder="Search by vote ID, hash, candidate..." oninput="searchTransactions(this.value)">
+                            <button class="btn btn-secondary" onclick="loadTransactions()">
+                                <i class="fas fa-sync-alt"></i> Refresh
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="transactions-table-container">
+                        <table class="data-table" id="transactions-table">
+                            <thead>
+                                <tr>
+                                    <th>Vote UID</th>
+                                    <th>Election</th>
+                                    <th>Candidate</th>
+                                    <th>Position</th>
+                                    <th>Submitted</th>
+                                    <th>Verified</th>
+                                    <th>Hash</th>
+                                </tr>
+                            </thead>
+                            <tbody id="transactions-table-body">
+                                <tr>
+                                    <td colspan="7" class="loading-row">
+                                        <i class="fas fa-spinner fa-spin"></i> Loading transactions...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="view-container" id="view-audit">
+                    <div class="view-header">
+                        <h2><i class="fas fa-clipboard-list"></i> Audit Logs</h2>
+                        <div class="view-actions">
+                            <input type="date" class="date-input" id="audit-date">
+                            <button class="btn btn-secondary" onclick="filterAuditLogs()">
+                                <i class="fas fa-filter"></i> Filter
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="audit-table-container">
+                        <table class="data-table" id="audit-table">
+                            <thead>
+                                <tr>
+                                    <th>Time</th>
+                                    <th>User</th>
+                                    <th>Action</th>
+                                    <th>Description</th>
+                                    <th>IP Address</th>
+                                </tr>
+                            </thead>
+                            <tbody id="audit-table-body">
+                                <tr>
+                                    <td colspan="5" class="loading-row">
+                                        <i class="fas fa-spinner fa-spin"></i> Loading audit logs...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="view-container" id="view-settings">
+                    <div class="view-header">
+                        <h2><i class="fas fa-cog"></i> System Settings</h2>
+                        <button class="btn btn-primary" onclick="saveSettings()">
+                            <i class="fas fa-save"></i> Save Settings
+                        </button>
+                    </div>
+
+                    <div class="settings-grid">
+                        <div class="dashboard-card">
+                            <div class="card-header">
+                                <h3><i class="fas fa-sliders-h"></i> General</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label for="setting-site-name">Site Name</label>
+                                    <input type="text" id="setting-site-name" placeholder="BlockVote Voting System">
+                                </div>
+                                <div class="form-group">
+                                    <label for="setting-support-email">Support Email</label>
+                                    <input type="email" id="setting-support-email" placeholder="support@blockvote.local">
+                                </div>
+                                <div class="form-group">
+                                    <label for="setting-auto-refresh">Auto Refresh (seconds)</label>
+                                    <input type="number" id="setting-auto-refresh" min="10" max="300" step="5" value="30">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="dashboard-card">
+                            <div class="card-header">
+                                <h3><i class="fas fa-shield-alt"></i> Controls</h3>
+                            </div>
+                            <div class="card-body">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="setting-allow-candidate-registration">
+                                    <span>Allow Candidate Registration</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="setting-show-live-results">
+                                    <span>Show Live Results in Admin</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="setting-maintenance-mode">
+                                    <span>Maintenance Mode</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="view-container" id="view-help">
+                    <div class="view-header">
+                        <h2><i class="fas fa-question-circle"></i> Help & Support</h2>
+                    </div>
+
+                    <div class="help-grid">
+                        <div class="dashboard-card">
+                            <div class="card-header">
+                                <h3><i class="fas fa-life-ring"></i> Quick Help</h3>
+                            </div>
+                            <div class="card-body">
+                                <p>Use the sidebar to manage elections, candidates, voters, and reports.</p>
+                                <ul class="help-list">
+                                    <li><strong>Verification:</strong> open Candidate Management and filter by pending.</li>
+                                    <li><strong>Results:</strong> pick an election to view totals and fluctuation curve.</li>
+                                    <li><strong>Transactions:</strong> inspect vote records with hash references.</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="dashboard-card">
+                            <div class="card-header">
+                                <h3><i class="fas fa-tools"></i> Troubleshooting</h3>
+                            </div>
+                            <div class="card-body">
+                                <button class="btn btn-secondary btn-block-help" onclick="loadDashboardData()">
+                                    <i class="fas fa-sync-alt"></i> Refresh Dashboard Data
+                                </button>
+                                <button class="btn btn-secondary btn-block-help" onclick="loadBlocks()">
+                                    <i class="fas fa-link"></i> Refresh Blocks
+                                </button>
+                                <button class="btn btn-secondary btn-block-help" onclick="loadAuditLogs()">
+                                    <i class="fas fa-clipboard-list"></i> Refresh Audit Logs
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Add other views similarly -->
+            </div>
+
+            <!-- System Notifications -->
+            <div class="system-notifications" id="system-notifications">
+                <!-- Notifications will appear here -->
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <!-- Create Election Modal -->
+    <div class="modal" id="create-election-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-plus-circle"></i> Create New Election</h3>
+                <button class="btn-close" onclick="hideModal('create-election-modal')">&times;</button>
+            </div>
+            <form id="create-election-form" onsubmit="createElection(event)">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="election-name">Election Name *</label>
+                        <input type="text" id="election-name" name="election_name" required 
+                               placeholder="Enter election name">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="election-description">Description</label>
+                        <textarea id="election-description" name="description" 
+                                  placeholder="Enter election description" rows="3"></textarea>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="start-date">Start Date *</label>
+                            <input type="datetime-local" id="start-date" name="start_date" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="end-date">End Date *</label>
+                            <input type="datetime-local" id="end-date" name="end_date" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="hideModal('create-election-modal')">
+                        Cancel
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Create Election
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Verify Voter Modal -->
+    <div class="modal" id="verify-voter-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-user-check"></i> Verify Voter</h3>
+                <button class="btn-close" onclick="hideModal('verify-voter-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="voter-search">Search Voter</label>
+                    <input type="text" id="voter-search" placeholder="Enter voter ID or email" 
+                           oninput="searchVoterForVerification(this.value)">
+                </div>
+                
+                <div id="voter-verification-results">
+                    <!-- Search results will appear here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Block Modal -->
+    <div class="modal" id="view-block-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="view-modal-title"><i class="fas fa-cube"></i> Block Details</h3>
+                <button class="btn-close" onclick="hideModal('view-block-modal')">&times;</button>
+            </div>
+            <div class="modal-body" id="block-details">
+                <!-- Block details will appear here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div class="modal" id="confirmation-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="confirmation-title">Confirm Action</h3>
+                <button class="btn-close" onclick="hideModal('confirmation-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="confirmation-message">Are you sure you want to perform this action?</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="hideModal('confirmation-modal')">
+                    Cancel
+                </button>
+                <button class="btn btn-primary" id="confirm-action-btn" onclick="confirmAction()">
+                    Confirm
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentAdmin = null;
+        let currentView = 'dashboard';
+        let confirmationCallback = null;
+        let confirmationData = null;
+        let latestResultsData = null;
+        let transactionsSearchTerm = '';
+        let candidateSearchTerm = '';
+        let candidateApprovalElectionId = null;
+
+        if (window.location.protocol === 'file:' && typeof window.getProjectRootUrl === 'function') {
+            window.location.replace(window.getProjectRootUrl() + 'public/admin.html');
+        }
+
+        // Helper function to get the correct API URL
+        function getApiUrl(endpoint) {
+            // From public directory, api is one level up then into api folder
+            // /voting_system/public/ -> ../api/ -> /voting_system/api/
+            return '../api/' + endpoint;
+        }
+
+        // Initialize admin dashboard
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Check admin authentication
+            await checkAdminAuth();
+            
+            // Load initial data
+            loadDashboardData();
+            loadElections();
+            loadVoters();
+            loadAuditLogs();
+            loadBlockchainInfo();
+            
+            // Start timers
+            updateSystemTime();
+            startAutoRefresh();
+            
+            // Set default dates for forms
+            setDefaultFormDates();
+        });
+
+        async function checkAdminAuth() {
+            try {
+                const response = await fetch(getApiUrl('auth.php?action=check_session'), {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success && data.data.user_type === 'admin') {
+                    currentAdmin = data.data;
+                    
+                    // Update admin info
+                    document.getElementById('admin-name').textContent = currentAdmin.username;
+                    document.getElementById('admin-role').textContent = currentAdmin.admin_role;
+                    
+                    // Set avatar based on role
+                    const avatar = document.getElementById('admin-avatar');
+                    avatar.innerHTML = `<i class="fas fa-user-${getRoleIcon(currentAdmin.admin_role)}"></i>`;
+                    
+                    return true;
+                } else {
+                    // Not an admin
+                    window.location.href = 'login.html';
+                    return false;
+                }
+            } catch (error) {
+                console.error('Admin auth check error:', error);
+                window.location.href = 'login.html';
+                return false;
+            }
+        }
+
+        function getRoleIcon(role) {
+            switch(role) {
+                case 'super_admin': return 'shield';
+                case 'election_officer': return 'user-tie';
+                case 'auditor': return 'clipboard-check';
+                default: return 'user';
+            }
+        }
+
+        function switchView(viewName) {
+            if (viewName === 'verification') {
+                const statusFilter = document.getElementById('candidates-status-filter');
+                if (statusFilter) {
+                    statusFilter.value = 'pending';
+                }
+                viewName = 'candidates';
+            }
+
+            currentView = viewName;
+            
+            // Update active nav item
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            const activeNav = document.querySelector(`[onclick="switchView('${viewName}')"]`);
+            if (activeNav) {
+                activeNav.classList.add('active');
+            }
+            
+            // Update page title
+            const pageTitle = document.getElementById('page-title');
+            switch(viewName) {
+                case 'dashboard': pageTitle.textContent = 'Dashboard'; break;
+                case 'elections': pageTitle.textContent = 'Election Management'; break;
+                case 'candidates': pageTitle.textContent = 'Candidate Management'; break;
+                case 'verification': pageTitle.textContent = 'Candidate Verification'; break;
+                case 'voters': pageTitle.textContent = 'Voter Management'; break;
+                case 'results': pageTitle.textContent = 'Election Results'; break;
+                case 'blocks': pageTitle.textContent = 'Blockchain Explorer'; break;
+                case 'transactions': pageTitle.textContent = 'Vote Transactions'; break;
+                case 'audit': pageTitle.textContent = 'Audit Logs'; break;
+                case 'settings': pageTitle.textContent = 'System Settings'; break;
+                case 'help': pageTitle.textContent = 'Help & Support'; break;
+                default: pageTitle.textContent = 'Admin Dashboard';
+            }
+            
+            // Show/hide views
+            document.querySelectorAll('.view-container').forEach(view => {
+                view.classList.remove('active');
+            });
+            const targetView = document.getElementById(`view-${viewName}`);
+            if (!targetView) {
+                showNotification('error', `View "${viewName}" is not available`);
+                return;
+            }
+            targetView.classList.add('active');
+            
+            // Load view-specific data
+            switch(viewName) {
+                case 'dashboard':
+                    loadDashboardData();
+                    break;
+                case 'elections':
+                    loadElections();
+                    break;
+                case 'candidates':
+                    loadCandidates();
+                    break;
+                case 'voters':
+                    loadVoters();
+                    break;
+                case 'results':
+                    loadElectionsForResults();
+                    break;
+                case 'blocks':
+                    loadBlocks();
+                    break;
+                case 'transactions':
+                    loadTransactions();
+                    break;
+                case 'audit':
+                    loadAuditLogs();
+                    break;
+                case 'settings':
+                    loadSettings();
+                    break;
+                case 'help':
+                    // Static content view
+                    break;
+            }
+        }
+
+        async function loadBlockchainInfo() {
+            try {
+                await fetch('../api/blocks.php?action=validate');
+            } catch (error) {
+                console.warn('Blockchain info preload skipped:', error);
+            }
+        }
+
+        async function loadDashboardData() {
+            try {
+                // Load blockchain stats
+                const statsResponse = await fetch('../api/admin.php?action=get_blockchain_stats', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (statsResponse.ok) {
+                    const statsData = await statsResponse.json();
+                    if (statsData.success) {
+                        const stats = statsData.data.blockchain_stats;
+                        
+                        document.getElementById('stat-blocks').textContent = stats.total_blocks;
+                        document.getElementById('stat-votes').textContent = stats.total_transactions;
+                        document.getElementById('chain-height').textContent = stats.total_blocks;
+                        const latestHash = stats.latest_block && stats.latest_block.block_hash
+                            ? stats.latest_block.block_hash
+                            : null;
+                        document.getElementById('last-block').textContent = 
+                            latestHash ? latestHash.substring(0, 16) + '...' : 'N/A';
+                        
+                        // Update chain valid status
+                        const validResponse = await fetch('../api/blocks.php?action=validate');
+                        const validData = await validResponse.json();
+
+                        const validationPayload = validData && validData.success ? validData.data : validData;
+                        const chainValid = !!(validationPayload && validationPayload.valid);
+
+                        document.getElementById('chain-valid').textContent = chainValid ? 'Yes' : 'No';
+                        document.getElementById('integrity-status').textContent = chainValid ? 'Valid' : 'Invalid';
+                        document.getElementById('integrity-status').className = 
+                            chainValid ? 'status-badge success' : 'status-badge error';
+                    }
+                }
+                
+                // Load election stats
+                const electionsResponse = await fetch('../api/admin.php?action=get_elections', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });  
+                if (electionsResponse.ok) {
+                    const electionsData = await electionsResponse.json();
+                         if (electionsData.success) {
+                        const elections = Array.isArray(electionsData?.data?.elections)
+                            ? electionsData.data.elections
+                            : [];
+                        const activeElections = elections.filter(e => e.status === 'ongoing');
+                        document.getElementById('active-elections').textContent = activeElections.length;
+                                  // Update election timeline
+                        updateElectionTimeline(elections.slice(0, 3));
+                    }
+                }
+                // Load voter stats
+                const votersResponse = await fetch('../api/admin.php?action=get_voters', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });   
+                if (votersResponse.ok) {
+                    const votersData = await votersResponse.json();
+                    if (votersData.success) {
+                        const verifiedVoters = votersData.data.voters.filter(v => v.is_verified);
+                        const votesCast = votersData.data.voters.filter(v => v.has_voted);
+                        
+                        document.getElementById('verified-voters').textContent = verifiedVoters.length;
+                        document.getElementById('votes-cast').textContent = votesCast.length;
+                        document.getElementById('stat-voters').textContent = votersData.data.voters.length;
+                    }
+                }
+                
+                // Load candidate stats
+                const candidatesResponse = await fetch('../api/admin-candidates.php?action=get_candidates_stats', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (candidatesResponse.ok) {
+                    const candidatesData = await candidatesResponse.json();
+                    if (candidatesData.success) {
+                        document.getElementById('verified-candidates').textContent = candidatesData.data.verified_candidates;
+                    }
+                }
+                
+                // Load recent activity
+                loadRecentActivity();
+                
+            } catch (error) {
+                console.error('Error loading dashboard data:', error);
+                showNotification('error', 'Failed to load dashboard data');
+            }
+        }
+
+        async function loadRecentActivity() {
+            try {
+                const response = await fetch('../api/admin.php?action=get_audit_logs', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ limit: 10 })
+                });
+                
+                const data = await response.json();
+                const activityList = document.getElementById('activity-list');
+                
+                if (data.success) {
+                    const logs = Array.isArray(data?.data?.logs) ? data.data.logs : [];
+                    if (logs.length === 0) {
+                        activityList.innerHTML = `
+                            <div class="activity-item">
+                                <i class="fas fa-info-circle"></i>
+                                <span>No recent activity found</span>
+                            </div>
+                        `;
+                        return;
+                    }
+
+                    activityList.innerHTML = logs.map(log => `
+                        <div class="activity-item">
+                            <div class="activity-icon ${getActivityIconClass(log.action)}">
+                                <i class="${getActivityIcon(log.action)}"></i>
+                            </div>
+                            <div class="activity-content">
+                                <div class="activity-title">${log.action.replace(/_/g, ' ')}</div>
+                                <div class="activity-desc">${log.description}</div>
+                                <div class="activity-time">${formatTimeAgo(log.timestamp)}</div>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    activityList.innerHTML = `
+                        <div class="activity-item">
+                            <i class="fas fa-exclamation-circle"></i>
+                            <span>Failed to load activity</span>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error loading recent activity:', error);
+            }
+        }
+
+        function getActivityIcon(action) {
+            action = String(action || '').toUpperCase();
+            if (action.includes('LOGIN')) return 'fas fa-sign-in-alt';
+            if (action.includes('LOGOUT')) return 'fas fa-sign-out-alt';
+            if (action.includes('VOTE')) return 'fas fa-vote-yea';
+            if (action.includes('CREATE')) return 'fas fa-plus-circle';
+            if (action.includes('UPDATE')) return 'fas fa-edit';
+            if (action.includes('VERIFY')) return 'fas fa-check-circle';
+            return 'fas fa-info-circle';
+        }
+
+        function getActivityIconClass(action) {
+            action = String(action || '').toUpperCase();
+            if (action.includes('LOGIN')) return 'success';
+            if (action.includes('CREATE')) return 'primary';
+            if (action.includes('VOTE')) return 'warning';
+            return 'info';
+        }
+
+        function formatTimeAgo(timestamp) {
+            const now = new Date();
+            const time = new Date(timestamp);
+            const diffMs = now - time;
+            const diffMins = Math.floor(diffMs / 60000);
+            const diffHours = Math.floor(diffMs / 3600000);
+            const diffDays = Math.floor(diffMs / 86400000);
+            
+            if (diffMins < 1) return 'Just now';
+            if (diffMins < 60) return `${diffMins}m ago`;
+            if (diffHours < 24) return `${diffHours}h ago`;
+            return `${diffDays}d ago`;
+        }
+
+        function updateElectionTimeline(elections) {
+            const timeline = document.getElementById('election-timeline');
+            
+            if (elections.length === 0) {
+                timeline.innerHTML = `
+                    <div class="timeline-item">
+                        <div class="timeline-marker"></div>
+                        <div class="timeline-content">
+                            <h4>No elections found</h4>
+                            <p>Create your first election to get started</p>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+            
+            timeline.innerHTML = elections.map(election => `
+                <div class="timeline-item">
+                    <div class="timeline-marker ${election.status}"></div>
+                    <div class="timeline-content">
+                        <h4>${election.election_name}</h4>
+                        <p>${election.description || 'No description'}</p>
+                        <div class="timeline-meta">
+                            <span><i class="fas fa-calendar-start"></i> ${formatDate(election.start_date)}</span>
+                            <span><i class="fas fa-calendar-end"></i> ${formatDate(election.end_date)}</span>
+                            <span class="status-badge ${election.status}">${election.status}</span>
+                        </div>
+                        <div class="timeline-actions">
+                            <button class="btn-small" onclick="viewElection(${election.election_id})">
+                                <i class="fas fa-eye"></i> View
+                            </button>
+                            <button class="btn-small" onclick="editElection(${election.election_id})">
+                                <i class="fas fa-edit"></i> Edit
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function loadElections() {
+            try {
+                const response = await fetch('../api/admin.php?action=get_elections', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+  const data = await response.json();
+                const tableBody = document.getElementById('elections-table-body');
+                const elections = Array.isArray(data?.data?.elections) ? data.data.elections : [];
+                
+                if (data.success && elections.length > 0) {
+                    tableBody.innerHTML = elections.map(election => `
+                        <tr>
+                            <td>${election.election_id}</td>
+                            <td><strong>${election.election_name}</strong></td>
+                            <td>
+                                <span class="status-badge ${election.status}">
+                                    ${election.status}
+                                </span>
+                            </td>
+                            <td>${formatDate(election.start_date)}</td>
+                            <td>${formatDate(election.end_date)}</td>
+                            <td>${election.candidate_count || 0}</td>
+                            <td>${Math.floor(Math.random() * 100)}</td>
+                            <td class="action-buttons">
+                                <button class="btn-icon" onclick="openCandidateApproval(${election.election_id})" title="Approve Candidates">
+                                    <i class="fas fa-user-check"></i>
+                                </button>
+                                <button class="btn-icon" onclick="viewElection(${election.election_id})" title="View">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="btn-icon" onclick="editElection(${election.election_id})" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn-icon ${election.status === 'ongoing' ? '' : 'hidden'}" 
+                                        onclick="endElection(${election.election_id})" title="End Election">
+                                    <i class="fas fa-stop-circle"></i>
+                                </button>
+                                <button class="btn-icon ${election.status === 'upcoming' ? '' : 'hidden'}" 
+                                        onclick="startElection(${election.election_id})" title="Start Election">
+                                    <i class="fas fa-play-circle"></i>
+                                </button>
+                                <button class="btn-icon danger" onclick="deleteElection(${election.election_id})" title="Delete">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `).join('');
+                } else if (data.success) {
+                    tableBody.innerHTML = `
+                        <tr>
+                            <td colspan="8" class="empty-row">
+                                <i class="fas fa-inbox"></i> No elections found yet. Create your first election to get started.
+                            </td>
+                        </tr>
+                    `;
+                } else if (data.success) {
+                    tableBody.innerHTML = `
+                        <tr>
+                            <td colspan="8" class="empty-row">
+                                <i class="fas fa-inbox"></i> No elections found yet. Create your first election to get started.
+                            </td>
+                        </tr>
+                    `;
+                } else {
+                    tableBody.innerHTML = `
+                        <tr>
+                            <td colspan="8" class="error-row">
+                                <i class="fas fa-exclamation-circle"></i> ${data.error || 'Failed to load elections'}
+                            </td>
+                        </tr>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error loading elections:', error);
+                document.getElementById('elections-table-body').innerHTML = `
+                    <tr>
+                        <td colspan="8" class="error-row">
+                            <i class="fas fa-exclamation-circle"></i> Network error
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+
+        async function loadVoters(searchQuery = '') {
+            try {
+                const response = await fetch('../api/admin.php?action=get_voters', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(searchQuery ? { search: searchQuery } : {})
+                });
+                
+                const data = await response.json();
+                const tableBody = document.getElementById('voters-table-body');
+                
+                if (data.success) {
+                    const voters = Array.isArray(data?.data?.voters) ? data.data.voters : [];
+                    if (voters.length === 0) {
+                        tableBody.innerHTML = `
+                            <tr>
+                                <td colspan="7" class="empty-row">
+                                    <i class="fas fa-info-circle"></i> No voters found
+                                </td>
+                            </tr>
+                        `;
+                        return;
+                    }
+
+                    tableBody.innerHTML = voters.map(voter => `
+                        <tr>
+                            <td><code>${voter.voter_id}</code></td>
+                            <td>${voter.full_name}</td>
+                            <td>${voter.email}</td>
+                            <td>
+                                <span class="status-badge ${voter.is_verified ? 'verified' : 'pending'}">
+                                    ${voter.is_verified ? 'Verified' : 'Pending'}
+                                </span>
+                            </td>
+                            <td>${formatDate(voter.registration_date)}</td>
+                            <td>
+                                <span class="status-badge ${voter.has_voted ? 'voted' : 'not-voted'}">
+                                    ${voter.has_voted ? 'Voted' : 'Not Voted'}
+                                </span>
+                            </td>
+                            <td class="action-buttons">
+                                <button class="btn-icon ${voter.is_verified ? 'hidden' : ''}" 
+                                        onclick="verifyVoter('${voter.voter_id}')" title="Verify">
+                                    <i class="fas fa-check-circle"></i>
+                                </button>
+                                <button class="btn-icon" onclick="viewVoter('${voter.voter_id}')" title="View">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="btn-icon" onclick="resetVoter('${voter.voter_id}')" title="Reset Vote">
+                                    <i class="fas fa-redo"></i>
+                                </button>
+                                <button class="btn-icon danger" onclick="deleteVoter('${voter.voter_id}')" title="Delete">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `).join('');
+                } else {
+                    tableBody.innerHTML = `
+                        <tr>
+                            <td colspan="7" class="error-row">
+                                <i class="fas fa-exclamation-circle"></i> ${data.error || 'Failed to load voters'}
+                            </td>
+                        </tr>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error loading voters:', error);
+                document.getElementById('voters-table-body').innerHTML = `
+                    <tr>
+                        <td colspan="7" class="error-row">
+                            <i class="fas fa-exclamation-circle"></i> Network error
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+
+        async function loadCandidates() {
+            try {
+                const statusFilter = document.getElementById('candidates-status-filter').value;
+                const response = await fetch('../api/admin-candidates.php?action=get_candidates', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ status: statusFilter, search: candidateSearchTerm })
+                });
+                
+                const data = await response.json();
+                const tableBody = document.getElementById('candidates-table-body');
+                if (data.success) {
+                    const candidates = Array.isArray(data.data) ? data.data : [];
+                    if (candidates.length === 0) {
+                        tableBody.innerHTML = `
+                            <tr>
+                                <td colspan="9" class="empty-row">
+                                    <i class="fas fa-info-circle"></i> No candidates found
+                                </td>
+                            </tr>
+                        `;
+                        return;
+                    }
+
+                    tableBody.innerHTML = candidates.map(candidate => `
+                        <tr>
+                            <td><code>${candidate.candidate_code}</code></td>
+                            <td>${candidate.full_name}</td>
+                            <td>${candidate.party || 'Independent'}</td>
+                            <td>
+                                <span class="status-badge ${candidate.status}">
+                                    ${candidate.status}
+                                </span>
+
+                            </td>
+                            <td>
+                                <span class="status-badge ${candidate.payment_status === 'completed' ? 'success' : 'warning'}">
+                                    ${candidate.payment_status || 'pending'}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="status-badge ${(candidate.age >= 21 && candidate.has_bsc_degree && candidate.good_conduct) ? 'success' : 'warning'}">
+                                    ${(candidate.age >= 21 && candidate.has_bsc_degree && candidate.good_conduct) ? 'Eligible' : 'Review'}
+                                </span>
+                            </td>
+                            <td>
+                                ${candidate.assigned_election_title
+                                    ? `<span>${candidate.assigned_election_title}</span><br><small>#${candidate.assigned_election_id}</small>`
+                                    : '<span class="status-badge pending">Not Assigned</span>'
+                                }
+                            </td>
+                            <td>${formatDate(candidate.created_at)}</td>
+                            <td class="action-buttons">
+                                <button class="btn-icon" onclick="viewCandidate('${candidate.candidate_code}')" title="View Details">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="btn-icon ${candidate.payment_status === 'completed' && (candidate.status === 'pending' || candidate.status === 'verified') ? '' : 'hidden'}" 
+                                        onclick="verifyCandidate('${candidate.candidate_code}', ${Number(candidate.assigned_election_id || 0)})" title="${candidate.status === 'pending' ? 'Verify & Approve' : 'Approve to Election'}">
+                                    <i class="fas fa-check-circle"></i>
+                                </button>
+                                <button class="btn-icon ${candidate.status === 'pending' && candidate.payment_status === 'completed' ? '' : 'hidden'}" 
+                                        onclick="rejectCandidate('${candidate.candidate_code}')" title="Reject">
+                                    <i class="fas fa-times-circle"></i>
+                                </button>
+                                <button class="btn-icon danger" onclick="deleteCandidate('${candidate.candidate_code}')" title="Delete">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `).join('');
+                } else {
+                    tableBody.innerHTML = `
+                        <tr>
+                            <td colspan="9" class="error-row">
+                                <i class="fas fa-exclamation-circle"></i> ${data.error || 'Failed to load candidates'}
+                            </td>
+                        </tr>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error loading candidates:', error);
+                document.getElementById('candidates-table-body').innerHTML = `
+                    <tr>
+                        <td colspan="9" class="error-row">
+                            <i class="fas fa-exclamation-circle"></i> Network error
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+
+        async function loadBlocks() {
+            try {
+                const response = await fetch('../api/blocks.php');
+                const payload = await response.json();
+                const blocks = payload && payload.success ? payload.data : payload;
+                const container = document.getElementById('blocks-container');
+                
+                if (Array.isArray(blocks) && blocks.length > 0) {
+                    container.innerHTML = blocks.slice(0, 10).map(block => `
+                        <div class="block-card">
+                            <div class="block-header">
+                                <h4>Block #${block.block_id}</h4>
+                                <span class="block-time">${formatDate(block.timestamp)}</span>
+                            </div>
+                            <div class="block-content">
+                                <div class="block-hash">
+                                    <span>Hash:</span>
+                                    <code>${block.block_hash.substring(0, 32)}...</code>
+                                </div>
+                                <div class="block-details">
+                                    <div class="detail">
+                                        <i class="fas fa-exchange-alt"></i>
+                                        <span>${block.transactions_count} transactions</span>
+                                    </div>
+                                    <div class="detail">
+                                        <i class="fas fa-hashtag"></i>
+                                        <span>Nonce: ${block.nonce}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="block-actions">
+                                <button class="btn-small" onclick="viewBlock('${block.block_hash}')">
+                                    <i class="fas fa-search"></i> View Details
+                                </button>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    container.innerHTML = `
+                        <div class="no-data">
+                            <i class="fas fa-cube"></i>
+                            <h3>No blocks yet</h3>
+                            <p>The blockchain is empty. Create an election to generate the first block.</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error loading blocks:', error);
+                const container = document.getElementById('blocks-container');
+                if (container) {
+                    container.innerHTML = `
+                        <div class="no-data">
+                            <i class="fas fa-exclamation-circle"></i>
+                            <h3>Failed to load blocks</h3>
+                            <p>Please try refreshing this view.</p>
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        async function loadAuditLogs(dateFilter = '') {
+            try {
+                const response = await fetch('../api/admin.php?action=get_audit_logs', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ limit: 50, date: dateFilter })
+                });
+                
+                const data = await response.json();
+                const tableBody = document.getElementById('audit-table-body');
+                
+                if (data.success) {
+                    const logs = Array.isArray(data?.data?.logs) ? data.data.logs : [];
+                    if (logs.length === 0) {
+                        tableBody.innerHTML = `
+                            <tr>
+                                <td colspan="5" class="empty-row">
+                                    <i class="fas fa-info-circle"></i> No audit logs found
+                                </td>
+                            </tr>
+                        `;
+                        return;
+                    }
+
+                    tableBody.innerHTML = logs.map(log => `
+                        <tr>
+                            <td>${formatDate(log.timestamp, true)}</td>
+                            <td>${log.user_id || 'System'}</td>
+                            <td>
+                                <span class="log-action ${log.action.toLowerCase().includes('error') ? 'error' : 'info'}">
+                                    ${log.action}
+                                </span>
+                            </td>
+                            <td>${log.description}</td>
+                            <td><code>${log.ip_address || 'N/A'}</code></td>
+                        </tr>
+                    `).join('');
+                } else {
+                    tableBody.innerHTML = `
+                        <tr>
+                            <td colspan="5" class="error-row">
+                                <i class="fas fa-exclamation-circle"></i> ${data.error || 'Failed to load logs'}
+                            </td>
+                        </tr>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error loading audit logs:', error);
+                const tableBody = document.getElementById('audit-table-body');
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="error-row">
+                            <i class="fas fa-exclamation-circle"></i> Network error while loading logs
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+
+        // Modal functions
+        function showModal(modalId) {
+            document.getElementById(modalId).style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function hideModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+            document.body.style.overflow = '';
+        }
+
+        function showCreateElectionModal() {
+            showModal('create-election-modal');
+        }
+
+        function showVerifyVoterModal() {
+            showModal('verify-voter-modal');
+        }
+
+        function showAddCandidateModal() {
+            switchView('candidates');
+            showNotification('info', 'Use Candidate Management to verify and approve candidates into a selected election.');
+        }
+
+        function showViewResults() {
+            switchView('results');
+        }
+
+        function showExportData() {
+            if (currentView === 'voters') {
+                exportVoters();
+            } else if (currentView === 'candidates') {
+                exportCandidates();
+            } else if (currentView === 'results') {
+                generateResultsReport();
+            } else {
+                showNotification('info', 'Switch to Voters, Candidates, or Results to export data.');
+            }
+        }
+
+        function showSystemLogs() {
+            switchView('audit');
+        }
+
+        function viewElection(electionId) {
+            switchView('results');
+            loadElectionResults(electionId);
+        }
+
+        function openCandidateApproval(electionId) {
+            const numericElectionId = Number(electionId);
+            candidateApprovalElectionId = Number.isFinite(numericElectionId) && numericElectionId > 0
+                ? numericElectionId
+                : null;
+            switchView('candidates');
+            if (candidateApprovalElectionId) {
+                showNotification('info', `Select a candidate and approve for election #${candidateApprovalElectionId}.`);
+            }
+        }
+
+        function editElection(electionId) {
+            showNotification('info', `Edit flow for election #${electionId} is not available yet.`);
+        }
+
+        function deleteElection(electionId) {
+            showNotification('error', `Delete for election #${electionId} is currently disabled for safety.`);
+        }
+
+        function viewVoter(voterId) {
+            showNotification('info', `Voter details: ${voterId}`);
+        }
+
+        async function resetVoter(voterId) {
+            if (!await showConfirmation('Reset Vote Status', `Reset voting status for ${voterId}?`)) {
+                return;
+            }
+
+            try {
+                const response = await fetch('../api/admin.php?action=reset_voter_status', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ voter_id: voterId })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    showNotification('success', data.data.message || 'Voter reset successfully');
+                    loadVoters();
+                    loadDashboardData();
+                } else {
+                    showNotification('error', data.error || 'Failed to reset voter');
+                }
+            } catch (error) {
+                console.error('Error resetting voter:', error);
+                showNotification('error', 'Network error');
+            }
+        }
+
+        function deleteVoter(voterId) {
+            showNotification('error', `Delete for voter ${voterId} is currently disabled for safety.`);
+        }
+
+        async function createElection(event) {
+            event.preventDefault();
+            
+            const form = event.target;
+            const formData = {
+                election_name: form.election_name.value,
+                description: form.description.value,
+                start_date: form.start_date.value,
+                end_date: form.end_date.value
+            };
+            
+            try {
+                const response = await fetch('../api/admin.php?action=create_election', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showNotification('success', 'Election created successfully');
+                    hideModal('create-election-modal');
+                    form.reset();
+                    
+                    // Reload elections
+                    loadElections();
+                    loadDashboardData();
+                } else {
+                    showNotification('error', data.error || 'Failed to create election');
+                }
+            } catch (error) {
+                console.error('Error creating election:', error);
+                showNotification('error', 'Network error');
+            }
+        }
+
+        async function verifyVoter(voterId) {
+            if (!await showConfirmation('Verify Voter', `Are you sure you want to verify voter ${voterId}?`)) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(getApiUrl('auth.php?action=verify_voter'), {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ voter_id: voterId })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showNotification('success', 'Voter verified successfully');
+                    loadVoters();
+                    loadDashboardData();
+                } else {
+                    showNotification('error', data.error || 'Failed to verify voter');
+                }
+            } catch (error) {
+                console.error('Error verifying voter:', error);
+                showNotification('error', 'Network error');
+            }
+        }
+
+        async function startElection(electionId) {
+            if (!await showConfirmation('Start Election', 'Are you sure you want to start this election?')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch('../api/admin.php?action=start_election', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ election_id: electionId })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showNotification('success', 'Election started successfully');
+                    loadElections();
+                    loadDashboardData();
+                } else {
+                    showNotification('error', data.error || 'Failed to start election');
+                }
+            } catch (error) {
+                console.error('Error starting election:', error);
+                showNotification('error', 'Network error');
+            }
+        }
+
+        async function endElection(electionId) {
+            if (!await showConfirmation('End Election', 'Are you sure you want to end this election?')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch('../api/admin.php?action=end_election', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ election_id: electionId })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showNotification('success', 'Election ended successfully');
+                    loadElections();
+                    loadDashboardData();
+                } else {
+                    showNotification('error', data.error || 'Failed to end election');
+                }
+            } catch (error) {
+                console.error('Error ending election:', error);
+                showNotification('error', 'Network error');
+            }
+        }
+
+        function showConfirmation(title, message) {
+            return new Promise((resolve) => {
+                document.getElementById('confirmation-title').textContent = title;
+                document.getElementById('confirmation-message').textContent = message;
+                
+                confirmationCallback = (confirmed) => {
+                    hideModal('confirmation-modal');
+                    resolve(confirmed);
+                };
+                
+                showModal('confirmation-modal');
+            });
+        }
+
+        function confirmAction() {
+            if (confirmationCallback) {
+                confirmationCallback(true);
+            }
+        }
+
+        async function validateChain() {
+            try {
+                const response = await fetch('../api/blocks.php?action=validate');
+                const payload = await response.json();
+                const data = payload && payload.success ? payload.data : payload;
+                
+                if (data && data.valid) {
+                    showNotification('success', `Blockchain is valid. ${data.block_count} blocks verified.`);
+                } else {
+                    showNotification('error', `Blockchain validation failed: ${(data && data.message) || 'Unknown error'}`);
+                }
+            } catch (error) {
+                console.error('Error validating chain:', error);
+                showNotification('error', 'Validation failed');
+            }
+        }
+
+        async function viewBlock(blockHash) {
+            try {
+                const response = await fetch(`../api/blocks.php?action=get_block&hash=${blockHash}`);
+                const payload = await response.json();
+                const block = payload && payload.success ? payload.data : payload;
+
+                if (!block || !block.block_hash) {
+                    showNotification('error', 'Block details not available');
+                    return;
+                }
+
+                const modalTitle = document.getElementById('view-modal-title');
+                if (modalTitle) {
+                    modalTitle.innerHTML = '<i class="fas fa-cube"></i> Block Details';
+                }
+                
+                document.getElementById('block-details').innerHTML = `
+                    <div class="block-detail-view">
+                        <div class="detail-group">
+                            <h4>Block Information</h4>
+                            <div class="detail-item">
+                                <span>Block ID:</span>
+                                <strong>${block.block_id}</strong>
+                            </div>
+                            <div class="detail-item">
+                                <span>Hash:</span>
+                                <code class="block-hash-full">${block.block_hash}</code>
+                            </div>
+                            <div class="detail-item">
+                                <span>Previous Hash:</span>
+                                <code>${block.previous_hash}</code>
+                            </div>
+                            <div class="detail-item">
+                                <span>Merkle Root:</span>
+                                <code>${block.merkle_root}</code>
+                            </div>
+                            <div class="detail-item">
+                                <span>Nonce:</span>
+                                <strong>${block.nonce}</strong>
+                            </div>
+                            <div class="detail-item">
+                                <span>Timestamp:</span>
+                                <span>${formatDate(block.timestamp, true)}</span>
+                            </div>
+                        </div>
+                        
+                        ${block.transactions && block.transactions.length > 0 ? `
+                            <div class="detail-group">
+                                <h4>Transactions (${block.transactions.length})</h4>
+                                <div class="transactions-list">
+                                    ${block.transactions.map(tx => `
+                                        <div class="transaction-item">
+                                            <div class="tx-header">
+                                                <code class="tx-id">${String(tx.transaction_id || tx.vote_uid || '').substring(0, 32)}...</code>
+                                                <span class="tx-time">${formatDate(tx.timestamp || tx.submitted_at)}</span>
+                                            </div>
+                                            <div class="tx-details">
+                                                <div class="tx-field">
+                                                    <span>Reference:</span>
+                                                    <code>${String(tx.voter_id_hash || tx.vote_hash || '').substring(0, 24)}...</code>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        ` : '<p>No transactions in this block</p>'}
+                    </div>
+                `;
+                
+                showModal('view-block-modal');
+            } catch (error) {
+                console.error('Error loading block:', error);
+                showNotification('error', 'Failed to load block details');
+            }
+        }
+
+        function viewBlocks() {
+            switchView('blocks');
+        }
+
+        function refreshBlocks() {
+            loadBlocks();
+            showNotification('info', 'Blocks refreshed');
+        }
+
+        // Candidate management functions
+        async function getElectionChoicesForApproval() {
+            try {
+                const response = await fetch('../api/admin.php?action=get_elections', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                const data = await response.json();
+                if (!data.success || !Array.isArray(data?.data?.elections)) {
+                    return [];
+                }
+
+                const allowedStatuses = ['ongoing', 'upcoming', 'draft', 'paused'];
+                return data.data.elections.filter(election => allowedStatuses.includes(String(election.status || '').toLowerCase()));
+            } catch (error) {
+                console.error('Error loading elections for approval:', error);
+                return [];
+            }
+        }
+
+        async function selectElectionForCandidate(defaultElectionId = 0) {
+            const elections = await getElectionChoicesForApproval();
+            if (elections.length === 0) {
+                showNotification('error', 'No active/upcoming elections available. Create or start an election first.');
+                return null;
+            }
+
+            const preferredElection = elections.find(election => election.status === 'ongoing') || elections[0];
+            const normalizedDefault = Number(defaultElectionId);
+            const hasDefault = Number.isFinite(normalizedDefault)
+                && normalizedDefault > 0
+                && elections.some(election => Number(election.election_id) === normalizedDefault);
+            const initialElectionId = hasDefault ? normalizedDefault : Number(preferredElection.election_id);
+
+            const optionsText = elections.map(election => {
+                return `#${election.election_id} - ${election.election_name} (${election.status})`;
+            }).join('\n');
+
+            const selectedText = window.prompt(
+                `Enter election ID to approve this candidate:\n\n${optionsText}`,
+                String(initialElectionId)
+            );
+
+            if (selectedText === null) {
+                return null;
+            }
+
+            const selectedElectionId = Number(String(selectedText).trim());
+            const isValidChoice = Number.isFinite(selectedElectionId)
+                && elections.some(election => Number(election.election_id) === selectedElectionId);
+
+            if (!isValidChoice) {
+                showNotification('error', 'Please enter a valid election ID from the list.');
+                return null;
+            }
+
+            return selectedElectionId;
+        }
+
+        async function verifyCandidate(candidateId, assignedElectionId = 0) {
+            const defaultElectionId = candidateApprovalElectionId || Number(assignedElectionId) || 0;
+            const targetElectionId = await selectElectionForCandidate(defaultElectionId);
+            if (!targetElectionId) {
+                return;
+            }
+
+            if (!await showConfirmation('Approve Candidate', `Approve this candidate for election #${targetElectionId}?`)) {
+                return;
+            }
+            
+            try {
+                const response = await fetch('../api/admin-candidates.php?action=verify_candidate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ candidate_id: candidateId, election_id: targetElectionId })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    const assignedElection = Number(data?.data?.election_id || targetElectionId);
+                    candidateApprovalElectionId = assignedElection;
+                    showNotification('success', `Candidate approved for election #${assignedElection}`);
+                    loadCandidates();
+                } else {
+                    showNotification('error', data.error || 'Failed to approve candidate');
+                }
+            } catch (error) {
+                console.error('Error approving candidate:', error);
+                showNotification('error', 'Network error');
+            }
+        }
+
+        async function rejectCandidate(candidateId) {
+            const reason = prompt('Please provide a reason for rejection:');
+            if (!reason) return;
+            
+            try {
+                const response = await fetch('../api/admin-candidates.php?action=reject_candidate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ candidate_id: candidateId, reason: reason })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showNotification('success', 'Candidate rejected');
+                    loadCandidates();
+                } else {
+                    showNotification('error', data.error || 'Failed to reject candidate');
+                }
+            } catch (error) {
+                console.error('Error rejecting candidate:', error);
+                showNotification('error', 'Network error');
+            }
+        }
+
+        async function viewCandidate(candidateId) {
+            try {
+                const response = await fetch('../api/admin-candidates.php?action=get_candidate_details', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ candidate_id: candidateId })
+                });
+                const data = await response.json();
+
+                if (!data.success) {
+                    showNotification('error', data.error || 'Failed to load candidate details');
+                    return;
+                }
+
+                const candidate = data.data || {};
+                const modalTitle = document.getElementById('view-modal-title');
+                if (modalTitle) {
+                    modalTitle.innerHTML = '<i class="fas fa-user"></i> Candidate Details';
+                }
+
+                const failedChecks = Array.isArray(candidate?.eligibility_status?.failed_checks)
+                    ? candidate.eligibility_status.failed_checks
+                    : [];
+                const ballotEntries = Array.isArray(candidate?.ballot_entries)
+                    ? candidate.ballot_entries
+                    : [];
+
+                document.getElementById('block-details').innerHTML = `
+                    <div class="block-detail-view">
+                        <div class="detail-group">
+                            <h4>Profile</h4>
+                            <div class="detail-item">
+                                <span>Candidate ID:</span>
+                                <code>${candidate.candidate_code || candidate.candidate_id || 'N/A'}</code>
+                            </div>
+                            <div class="detail-item">
+                                <span>Name:</span>
+                                <strong>${candidate.full_name || 'N/A'}</strong>
+                            </div>
+                            <div class="detail-item">
+                                <span>Email:</span>
+                                <span>${candidate.email || 'N/A'}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span>Party:</span>
+                                <span>${candidate.party || 'Independent'}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span>Status:</span>
+                                <span class="status-badge ${candidate.status || 'pending'}">${candidate.status || 'pending'}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span>Payment:</span>
+                                <span>${candidate.payment_status || 'pending'}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span>Registered:</span>
+                                <span>${formatDate(candidate.created_at, true)}</span>
+                            </div>
+                        </div>
+                        <div class="detail-group">
+                            <h4>Eligibility</h4>
+                            ${failedChecks.length > 0
+                                ? `<p class="warning-message"><i class="fas fa-exclamation-triangle"></i> ${failedChecks.join(', ')}</p>`
+                                : '<p class="status-badge success">Eligible</p>'
+                            }
+                        </div>
+                        <div class="detail-group">
+                            <h4>Election Assignments</h4>
+                            ${ballotEntries.length > 0
+                                ? ballotEntries.map(entry => `
+                                    <div class="detail-item">
+                                        <span>${entry.election_title || `Election #${entry.election_id || 'N/A'}`}</span>
+                                        <span class="status-badge ${entry.ballot_status || 'pending'}">${entry.ballot_status || 'assigned'}</span>
+                                    </div>
+                                `).join('')
+                                : '<p class="warning-message"><i class="fas fa-info-circle"></i> Not assigned to any election ballot yet.</p>'
+                            }
+                        </div>
+                    </div>
+                `;
+
+                showModal('view-block-modal');
+            } catch (error) {
+                console.error('Error loading candidate details:', error);
+                showNotification('error', 'Network error');
+            }
+        }
+
+        function deleteCandidate(candidateId) {
+            if (!confirm('Are you sure you want to delete this candidate? This action cannot be undone.')) {
+                return;
+            }
+            
+            // TODO: Implement delete candidate
+            showNotification('info', 'Delete candidate - Feature coming soon');
+        }
+
+        function searchCandidates(query) {
+            candidateSearchTerm = (query || '').trim();
+            loadCandidates();
+        }
+
+        function updateSystemTime() {
+            const now = new Date();
+            document.getElementById('system-time').innerHTML = `
+                <i class="fas fa-clock"></i>
+                <span>${now.toLocaleTimeString('en-US', { hour12: true })}</span>
+            `;
+            
+            setTimeout(updateSystemTime, 1000);
+        }
+
+        function startAutoRefresh() {
+            // Refresh dashboard every 30 seconds
+            setInterval(() => {
+                if (currentView === 'dashboard') {
+                    loadDashboardData();
+                }
+            }, 30000);
+        }
+
+        function setDefaultFormDates() {
+            // Set default dates for election form
+            const now = new Date();
+            const tomorrow = new Date(now);
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            const nextWeek = new Date(now);
+            nextWeek.setDate(nextWeek.getDate() + 7);
+            
+            document.getElementById('start-date').value = formatDateTimeLocal(tomorrow);
+            document.getElementById('end-date').value = formatDateTimeLocal(nextWeek);
+        }
+
+        function formatDateTimeLocal(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            const hours = String(date.getHours()).padStart(2, '0');
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+            
+            return `${year}-${month}-${day}T${hours}:${minutes}`;
+        }
+
+        function formatDate(dateString, includeTime = false) {
+            if (!dateString) {
+                return 'N/A';
+            }
+            const date = new Date(dateString);
+            if (Number.isNaN(date.getTime())) {
+                return 'N/A';
+            }
+            if (includeTime) {
+                return date.toLocaleString('en-US', {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+            }
+            return date.toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric'
+            });
+        }
+
+        function isTruthyFlag(value) {
+            if (typeof value === 'boolean') {
+                return value;
+            }
+            if (typeof value === 'number') {
+                return value === 1;
+            }
+            const normalized = String(value ?? '').trim().toLowerCase();
+            return normalized === '1' || normalized === 'true' || normalized === 'yes' || normalized === 'on';
+        }
+
+        function showNotification(type, message) {
+            const notifications = document.getElementById('system-notifications');
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+                <span>${message}</span>
+                <button onclick="this.parentElement.remove()">&times;</button>
+            `;
+            
+            notifications.appendChild(notification);
+            
+            // Auto-remove after 5 seconds
+            setTimeout(() => {
+                if (notification.parentElement) {
+                    notification.remove();
+                }
+            }, 5000);
+        }
+
+        function toggleSidebar() {
+            document.querySelector('.admin-layout').classList.toggle('sidebar-collapsed');
+        }
+
+        function logout() {
+            fetch(getApiUrl('auth.php?action=logout'), {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(() => {
+                window.location.href = 'login.html';
+            })
+            .catch(error => {
+                console.error('Logout error:', error);
+                window.location.href = 'login.html';
+            });
+        }
+
+        // Utility functions
+        async function searchVoterForVerification(query) {
+            const resultsDiv = document.getElementById('voter-verification-results');
+            
+            if (query.length < 2) {
+                resultsDiv.innerHTML = '<p class="info-message">Enter at least 2 characters to search</p>';
+                return;
+            }
+            
+            resultsDiv.innerHTML = `
+                <div class="loading-search">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <span>Searching voters...</span>
+                </div>
+            `;
+            
+            try {
+                // Search voters via API
+                const response = await fetch('../api/admin.php?action=get_voters', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ search: query })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success && data.data.voters && data.data.voters.length > 0) {
+                    const voters = data.data.voters;
+                    
+                    resultsDiv.innerHTML = `
+                        <div class="search-results">
+                            ${voters.map(voter => `
+                                <div class="search-result">
+                                    <div class="result-info">
+                                        <h4>${voter.voter_id}</h4>
+                                        <p><strong>${voter.full_name}</strong></p>
+                                        <p>${voter.email}</p>
+                                        <p>Status: <span class="status-badge ${voter.is_verified ? 'verified' : 'pending'}">${voter.is_verified ? 'Verified' : 'Pending'}</span></p>
+                                    </div>
+                                    ${!voter.is_verified ? `
+                                        <button class="btn btn-primary" onclick="verifyVoter('${voter.voter_id}')">
+                                            <i class="fas fa-check"></i> Verify
+                                        </button>
+                                    ` : `
+                                        <div class="verified-badge">
+                                            <i class="fas fa-check-circle"></i> Already Verified
+                                        </div>
+                                    `}
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                } else {
+                    resultsDiv.innerHTML = '<p class="warning-message"><i class="fas fa-info-circle"></i> No voters found matching your search</p>';
+                }
+            } catch (error) {
+                console.error('Search error:', error);
+                resultsDiv.innerHTML = '<p class="error-message"><i class="fas fa-exclamation-circle"></i> Search failed. Please try again.</p>';
+            }
+        }
+
+        function exportVoters() {
+            fetch('../api/admin.php?action=get_voters', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({})
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (!data.success || !Array.isArray(data?.data?.voters)) {
+                    showNotification('error', data.error || 'Failed to export voters');
+                    return;
+                }
+
+                const headers = ['Voter ID', 'Full Name', 'Email', 'Verified', 'Has Voted', 'Registered At'];
+                const rows = data.data.voters.map(voter => [
+                    voter.voter_id || '',
+                    voter.full_name || '',
+                    voter.email || '',
+                    voter.is_verified ? 'Yes' : 'No',
+                    voter.has_voted ? 'Yes' : 'No',
+                    voter.registration_date || ''
+                ]);
+                downloadCsv('voters-export.csv', headers, rows);
+                showNotification('success', 'Voters exported successfully');
+            })
+            .catch(error => {
+                console.error('Export voters error:', error);
+                showNotification('error', 'Failed to export voters');
+            });
+        }
+
+        function exportCandidates() {
+            const statusFilter = (document.getElementById('candidates-status-filter') || {}).value || 'all';
+            fetch('../api/admin-candidates.php?action=get_candidates', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ status: statusFilter })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (!data.success || !Array.isArray(data.data)) {
+                    showNotification('error', data.error || 'Failed to export candidates');
+                    return;
+                }
+
+                const headers = ['Candidate ID', 'Full Name', 'Email', 'Party', 'Status', 'Payment Status', 'Created At'];
+                const rows = data.data.map(candidate => [
+                    candidate.candidate_code || candidate.candidate_id || '',
+                    candidate.full_name || '',
+                    candidate.email || '',
+                    candidate.party || '',
+                    candidate.status || '',
+                    candidate.payment_status || '',
+                    candidate.created_at || ''
+                ]);
+                downloadCsv('candidates-export.csv', headers, rows);
+                showNotification('success', 'Candidates exported successfully');
+            })
+            .catch(error => {
+                console.error('Export candidates error:', error);
+                showNotification('error', 'Failed to export candidates');
+            });
+        }
+
+        function generateResultsReport() {
+            if (!latestResultsData || !Array.isArray(latestResultsData.candidates)) {
+                showNotification('info', 'Load election results first');
+                return;
+            }
+
+            const election = latestResultsData.election || {};
+            const summary = latestResultsData.summary || {};
+            const lines = [];
+            lines.push('Election Results Report');
+            lines.push(`Election: ${election.title || 'Unknown'}`);
+            lines.push(`Status: ${election.status || 'N/A'}`);
+            lines.push(`Generated At: ${new Date().toISOString()}`);
+            lines.push(`Total Votes: ${summary.total_votes || 0}`);
+            lines.push(`Turnout Rate: ${summary.turnout_rate || 0}%`);
+            lines.push('');
+            lines.push('Candidate,Party,Votes,Percentage');
+
+            latestResultsData.candidates.forEach(row => {
+                lines.push(`"${row.candidate_name || ''}","${row.party || ''}",${row.votes || 0},${row.percentage || 0}`);
+            });
+
+            const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'election-results-report.txt';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showNotification('success', 'Results report generated');
+        }
+
+        function filterAuditLogs() {
+            const selectedDate = (document.getElementById('audit-date') || {}).value || '';
+            loadAuditLogs(selectedDate);
+        }
+
+        function searchVoters(query) {
+            loadVoters((query || '').trim());
+        }
+
+        async function loadElectionsForResults() {
+            const select = document.getElementById('results-election-select');
+            if (!select) {
+                return;
+            }
+
+            try {
+                const response = await fetch('../api/admin.php?action=get_elections', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({})
+                });
+                const data = await response.json();
+
+                if (!data.success || !Array.isArray(data?.data?.elections)) {
+                    showNotification('error', data.error || 'Failed to load elections for results');
+                    return;
+                }
+
+                const elections = data.data.elections;
+                select.innerHTML = '<option value="">Select Election</option>' + elections.map(election => `
+                    <option value="${election.election_id}">
+                        ${election.election_name} (${election.status})
+                    </option>
+                `).join('');
+
+                const activeWithCandidates = elections.find(election => election.status === 'ongoing' && Number(election.candidate_count || 0) > 0);
+                const anyWithCandidates = elections.find(election => Number(election.candidate_count || 0) > 0);
+                const defaultElection = activeWithCandidates || anyWithCandidates || elections[0];
+
+                if (defaultElection) {
+                    select.value = defaultElection.election_id;
+                    await loadElectionResults(defaultElection.election_id);
+                }
+            } catch (error) {
+                console.error('Load elections for results error:', error);
+                showNotification('error', 'Failed to load elections');
+            }
+        }
+
+        async function loadElectionResults(electionId) {
+            const resultsContainer = document.getElementById('results-container');
+            if (!resultsContainer) {
+                return;
+            }
+
+            if (!electionId) {
+                resultsContainer.innerHTML = `
+                    <div class="no-results">
+                        <i class="fas fa-chart-pie"></i>
+                        <h3>Select an election to view results</h3>
+                        <p>Results are calculated from the vote records and update automatically.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            resultsContainer.innerHTML = `
+                <div class="loading-row">
+                    <i class="fas fa-spinner fa-spin"></i> Loading election results...
+                </div>
+            `;
+
+            try {
+                const response = await fetch('../api/admin.php?action=get_results', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ election_id: Number(electionId) })
+                });
+                const payload = await response.json();
+
+                if (!payload.success) {
+                    resultsContainer.innerHTML = `
+                        <div class="error-row">
+                            <i class="fas fa-exclamation-circle"></i> ${payload.error || 'Failed to load results'}
+                        </div>
+                    `;
+                    return;
+                }
+
+                latestResultsData = payload.data;
+                renderElectionResults(payload.data);
+            } catch (error) {
+                console.error('Load election results error:', error);
+                resultsContainer.innerHTML = `
+                    <div class="error-row">
+                        <i class="fas fa-exclamation-circle"></i> Network error while loading results
+                    </div>
+                `;
+            }
+        }
+
+        function renderElectionResults(data) {
+            const resultsContainer = document.getElementById('results-container');
+            const election = data.election || {};
+            const summary = data.summary || {};
+            const candidates = Array.isArray(data.candidates) ? data.candidates : [];
+            const trend = Array.isArray(data.trend) ? data.trend : [];
+
+            const candidateRowsHtml = candidates.length > 0 ? candidates.map(candidate => `
+                <tr>
+                    <td>${candidate.candidate_name}</td>
+                    <td>${candidate.party || 'Independent'}</td>
+                    <td><strong>${candidate.votes}</strong></td>
+                    <td>${candidate.percentage}%</td>
+                </tr>
+            `).join('') : `
+                <tr>
+                    <td colspan="4" class="empty-row">No approved candidates found for this election</td>
+                </tr>
+            `;
+
+            resultsContainer.innerHTML = `
+                <div class="results-summary-grid">
+                    <div class="quick-stat">
+                        <i class="fas fa-vote-yea"></i>
+                        <div>
+                            <span class="stat-value">${summary.total_votes || 0}</span>
+                            <span class="stat-label">Total Votes</span>
+                        </div>
+                    </div>
+                    <div class="quick-stat">
+                        <i class="fas fa-users"></i>
+                        <div>
+                            <span class="stat-value">${summary.total_candidates || 0}</span>
+                            <span class="stat-label">Candidates</span>
+                        </div>
+                    </div>
+                    <div class="quick-stat">
+                        <i class="fas fa-percentage"></i>
+                        <div>
+                            <span class="stat-value">${summary.turnout_rate || 0}%</span>
+                            <span class="stat-label">Turnout</span>
+                        </div>
+                    </div>
+                    <div class="quick-stat">
+                        <i class="fas fa-calendar-alt"></i>
+                        <div>
+                            <span class="stat-value">${election.status || 'N/A'}</span>
+                            <span class="stat-label">${election.title || 'Election'}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-chart-line"></i> Vote Fluctuation Curve</h3>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="results-trend-canvas" class="results-trend-canvas" height="240"></canvas>
+                    </div>
+                </div>
+
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-list"></i> Candidate Breakdown</h3>
+                    </div>
+                    <div class="card-body">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Candidate</th>
+                                    <th>Party</th>
+                                    <th>Votes</th>
+                                    <th>Share</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${candidateRowsHtml}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+
+            renderResultsTrendCurve(trend);
+        }
+
+        function renderResultsTrendCurve(trendData) {
+            const canvas = document.getElementById('results-trend-canvas');
+            if (!canvas) {
+                return;
+            }
+
+            const ctx = canvas.getContext('2d');
+            const width = canvas.clientWidth || canvas.width;
+            const height = canvas.height;
+            canvas.width = width;
+
+            ctx.clearRect(0, 0, width, height);
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillRect(0, 0, width, height);
+
+            const padding = { top: 24, right: 28, bottom: 36, left: 48 };
+            const chartWidth = width - padding.left - padding.right;
+            const chartHeight = height - padding.top - padding.bottom;
+
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(padding.left, padding.top);
+            ctx.lineTo(padding.left, height - padding.bottom);
+            ctx.lineTo(width - padding.right, height - padding.bottom);
+            ctx.stroke();
+            ctx.fillStyle = '#475569';
+            ctx.font = '12px Arial';
+            ctx.fillText('Votes / interval', padding.left + 6, padding.top - 6);
+
+            if (!Array.isArray(trendData) || trendData.length === 0) {
+                ctx.fillStyle = '#64748b';
+                ctx.font = '14px Arial';
+                ctx.fillText('No vote trend data yet.', padding.left + 12, padding.top + 24);
+                return;
+            }
+
+            const points = trendData.map((item, index) => ({
+                x: padding.left + (chartWidth * (trendData.length === 1 ? 0 : index / (trendData.length - 1))),
+                yValue: Number(item.votes || 0),
+                label: item.label || ''
+            }));
+            const maxValue = Math.max(...points.map(point => point.yValue), 1);
+            points.forEach(point => {
+                point.y = padding.top + chartHeight - ((point.yValue / maxValue) * chartHeight);
+            });
+
+            const gradient = ctx.createLinearGradient(0, padding.top, 0, height - padding.bottom);
+            gradient.addColorStop(0, 'rgba(59,130,246,0.35)');
+            gradient.addColorStop(1, 'rgba(59,130,246,0.02)');
+
+            ctx.beginPath();
+            ctx.moveTo(points[0].x, height - padding.bottom);
+            points.forEach(point => ctx.lineTo(point.x, point.y));
+            ctx.lineTo(points[points.length - 1].x, height - padding.bottom);
+            ctx.closePath();
+            ctx.fillStyle = gradient;
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.moveTo(points[0].x, points[0].y);
+            for (let i = 1; i < points.length; i++) {
+                const prev = points[i - 1];
+                const curr = points[i];
+                const cx = (prev.x + curr.x) / 2;
+                ctx.quadraticCurveTo(prev.x, prev.y, cx, (prev.y + curr.y) / 2);
+            }
+            const last = points[points.length - 1];
+            ctx.lineTo(last.x, last.y);
+            ctx.strokeStyle = '#2563eb';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            ctx.fillStyle = '#1d4ed8';
+            points.forEach(point => {
+                ctx.beginPath();
+                ctx.arc(point.x, point.y, 3.5, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            ctx.fillStyle = '#334155';
+            ctx.font = '12px Arial';
+            ctx.fillText(`0`, 18, height - padding.bottom + 4);
+            ctx.fillText(`${maxValue}`, 10, padding.top + 4);
+            ctx.fillText(`${points.length} intervals`, width - 100, height - 10);
+        }
+
+        async function loadTransactions() {
+            const tableBody = document.getElementById('transactions-table-body');
+            if (!tableBody) {
+                return;
+            }
+
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="7" class="loading-row">
+                        <i class="fas fa-spinner fa-spin"></i> Loading transactions...
+                    </td>
+                </tr>
+            `;
+
+            try {
+                const response = await fetch('../api/admin.php?action=get_transactions', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ search: transactionsSearchTerm, limit: 100 })
+                });
+                const payload = await response.json();
+
+                if (!payload.success) {
+                    tableBody.innerHTML = `
+                        <tr>
+                            <td colspan="7" class="error-row">
+                                <i class="fas fa-exclamation-circle"></i> ${payload.error || 'Failed to load transactions'}
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+
+                const rows = Array.isArray(payload?.data?.transactions) ? payload.data.transactions : [];
+                if (rows.length === 0) {
+                    tableBody.innerHTML = `
+                        <tr>
+                            <td colspan="7" class="empty-row">
+                                <i class="fas fa-info-circle"></i> No transactions found
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+
+                tableBody.innerHTML = rows.map(row => {
+                    const isVerifiedVoter = isTruthyFlag(row.voter_verified) || isTruthyFlag(row.verified_by_admin);
+                    return `
+                    <tr>
+                        <td><code>${row.vote_uid || row.transaction_id || 'N/A'}</code></td>
+                        <td>${row.election_name || row.election_id || 'N/A'}</td>
+                        <td>${row.candidate_name || 'N/A'}</td>
+                        <td>${row.position_title || row.position_id || 'N/A'}</td>
+                        <td>${formatDate(row.timestamp || row.submitted_at, true)}</td>
+                        <td>
+                            <span class="status-badge ${isVerifiedVoter ? 'verified' : 'pending'}">
+                                ${isVerifiedVoter ? 'Verified' : 'Pending'}
+                            </span>
+                        </td>
+                        <td><code>${String(row.vote_hash || '').substring(0, 12)}...</code></td>
+                    </tr>
+                `;
+                }).join('');
+            } catch (error) {
+                console.error('Load transactions error:', error);
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="error-row">
+                            <i class="fas fa-exclamation-circle"></i> Network error while loading transactions
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+
+        function searchTransactions(query) {
+            transactionsSearchTerm = (query || '').trim();
+            loadTransactions();
+        }
+
+        async function loadSettings() {
+            try {
+                const response = await fetch('../api/admin.php?action=get_settings', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({})
+                });
+                const payload = await response.json();
+
+                if (!payload.success) {
+                    showNotification('error', payload.error || 'Failed to load settings');
+                    return;
+                }
+
+                const settings = payload?.data?.settings || {};
+                document.getElementById('setting-site-name').value = settings.site_name || '';
+                document.getElementById('setting-support-email').value = settings.support_email || '';
+                document.getElementById('setting-auto-refresh').value = settings.auto_refresh_seconds || 30;
+                document.getElementById('setting-allow-candidate-registration').checked = !!settings.allow_candidate_registration;
+                document.getElementById('setting-show-live-results').checked = !!settings.show_live_results;
+                document.getElementById('setting-maintenance-mode').checked = !!settings.maintenance_mode;
+            } catch (error) {
+                console.error('Load settings error:', error);
+                showNotification('error', 'Failed to load settings');
+            }
+        }
+
+        async function saveSettings() {
+            const settingsPayload = {
+                site_name: document.getElementById('setting-site-name').value.trim(),
+                support_email: document.getElementById('setting-support-email').value.trim(),
+                auto_refresh_seconds: Number(document.getElementById('setting-auto-refresh').value || 30),
+                allow_candidate_registration: document.getElementById('setting-allow-candidate-registration').checked,
+                show_live_results: document.getElementById('setting-show-live-results').checked,
+                maintenance_mode: document.getElementById('setting-maintenance-mode').checked
+            };
+
+            try {
+                const response = await fetch('../api/admin.php?action=save_settings', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ settings: settingsPayload })
+                });
+                const payload = await response.json();
+                if (payload.success) {
+                    showNotification('success', payload.data.message || 'Settings saved successfully');
+                } else {
+                    showNotification('error', payload.error || 'Failed to save settings');
+                }
+            } catch (error) {
+                console.error('Save settings error:', error);
+                showNotification('error', 'Failed to save settings');
+            }
+        }
+
+        function downloadCsv(filename, headers, rows) {
+            const escapeCsv = (value) => {
+                const stringValue = String(value ?? '');
+                return `"${stringValue.replace(/"/g, '""')}"`;
+            };
+
+            const csvContent = [
+                headers.map(escapeCsv).join(','),
+                ...rows.map(row => row.map(escapeCsv).join(','))
+            ].join('\n');
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+    </script>
+
+    <style>
+        .admin-layout {
+            display: flex;
+            min-height: 100vh;
+            background-color: #f8fafc;
+        }
+
+        .admin-sidebar {
+            width: 250px;
+            background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            transition: width 0.3s;
+        }
+
+        .sidebar-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #334155;
+        }
+
+        .admin-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .admin-brand i {
+            font-size: 1.5rem;
+            color: #60a5fa;
+        }
+
+        .admin-brand h2 {
+            font-size: 1.25rem;
+            margin: 0;
+            color: white;
+        }
+
+        .admin-status {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+            color: #94a3b8;
+        }
+
+        .admin-status i {
+            color: #10b981;
+            font-size: 0.5rem;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 1rem 0;
+            overflow-y: auto;
+        }
+
+        .nav-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .nav-section h3 {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: #94a3b8;
+            padding: 0 1.5rem;
+            margin-bottom: 0.5rem;
+            letter-spacing: 0.05em;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1.5rem;
+            color: #cbd5e1;
+            text-decoration: none;
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-item:hover {
+            background-color: #334155;
+            color: white;
+            border-left-color: #60a5fa;
+        }
+
+        .nav-item.active {
+            background-color: #1e293b;
+            color: white;
+            border-left-color: #3b82f6;
+        }
+
+        .nav-item i {
+            width: 20px;
+            text-align: center;
+        }
+
+        .sidebar-footer {
+            border-top: 1px solid #334155;
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .admin-profile {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .profile-avatar {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .profile-info {
+            line-height: 1.2;
+        }
+
+        .profile-info strong {
+            font-size: 0.875rem;
+            display: block;
+        }
+
+        .profile-info small {
+            font-size: 0.75rem;
+            color: #94a3b8;
+        }
+
+        .btn-logout {
+            background: none;
+            border: none;
+            color: #94a3b8;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 0.25rem;
+            transition: all 0.2s;
+        }
+
+        .btn-logout:hover {
+            background-color: #334155;
+            color: white;
+        }
+
+        .admin-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .admin-topbar {
+            background: white;
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+            z-index: 10;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .sidebar-toggle {
+            background: none;
+            border: none;
+            color: #64748b;
+            cursor: pointer;
+            padding: 0.5rem;
+            display: none;
+        }
+
+        @media (max-width: 1024px) {
+            .sidebar-toggle {
+                display: block;
+            }
+            
+            .admin-layout.sidebar-collapsed .admin-sidebar {
+                width: 0;
+                overflow: hidden;
+            }
+            
+            .admin-layout.sidebar-collapsed .admin-main {
+                margin-left: 0;
+            }
+        }
+
+        .admin-topbar h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            color: #1e293b;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .topbar-stats {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-item i {
+            display: block;
+            color: #64748b;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-item span {
+            display: block;
+            font-weight: 600;
+            font-size: 1.25rem;
+            color: #1e293b;
+        }
+
+        .stat-item small {
+            font-size: 0.75rem;
+            color: #64748b;
+        }
+
+        .system-time {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        .admin-content {
+            flex: 1;
+            padding: 1.5rem;
+            overflow-y: auto;
+        }
+
+        .view-container {
+            display: none;
+        }
+
+        .view-container.active {
+            display: block;
+        }
+
+        .view-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .view-header h2 {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin: 0;
+            color: #1e293b;
+        }
+
+        .view-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .search-input, .select-input, .date-input {
+            padding: 0.5rem 0.75rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.375rem;
+            font-size: 0.875rem;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .dashboard-card {
+            background: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .dashboard-card.wide {
+            grid-column: span 2;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-card.wide {
+                grid-column: span 1;
+            }
+        }
+
+        .card-header {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-header h3 {
+            margin: 0;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #1e293b;
+        }
+
+        .btn-refresh {
+            background: none;
+            border: none;
+            color: #64748b;
+            cursor: pointer;
+            padding: 0.25rem;
+        }
+
+        .card-body {
+            padding: 1.5rem;
+        }
+
+        .quick-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .quick-stat {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            background: #f8fafc;
+            border-radius: 0.5rem;
+        }
+
+        .quick-stat i {
+            font-size: 1.5rem;
+            color: #3b82f6;
+        }
+
+        .stat-value {
+            display: block;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .stat-label {
+            display: block;
+            font-size: 0.75rem;
+            color: #64748b;
+        }
+
+        .activity-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .activity-item {
+            display: flex;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            background: #f8fafc;
+            border-radius: 0.5rem;
+        }
+
+        .activity-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .activity-icon.success {
+            background-color: #dcfce7;
+            color: #166534;
+        }
+
+        .activity-icon.primary {
+            background-color: #dbeafe;
+            color: #1e40af;
+        }
+
+        .activity-icon.warning {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+
+        .activity-icon.info {
+            background-color: #e0f2fe;
+            color: #075985;
+        }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-title {
+            font-weight: 500;
+            color: #1e293b;
+            text-transform: capitalize;
+        }
+
+        .activity-desc {
+            font-size: 0.875rem;
+            color: #64748b;
+            margin: 0.25rem 0;
+        }
+
+        .activity-time {
+            font-size: 0.75rem;
+            color: #94a3b8;
+        }
+
+        .blockchain-status {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .status-item:last-child {
+            border-bottom: none;
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.5rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .status-badge.success {
+            background-color: #dcfce7;
+            color: #166534;
+        }
+
+        .status-badge.error {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        .status-badge.ongoing {
+            background-color: #dbeafe;
+            color: #1e40af;
+        }
+
+        .status-badge.upcoming {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-badge.completed {
+            background-color: #f1f5f9;
+            color: #64748b;
+        }
+
+        .status-badge.verified {
+            background-color: #dcfce7;
+            color: #166534;
+        }
+
+        .status-badge.pending {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-badge.voted {
+            background-color: #dbeafe;
+            color: #1e40af;
+        }
+
+        .status-badge.not-voted {
+            background-color: #f1f5f9;
+            color: #64748b;
+        }
+
+        .blockchain-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+        }
+
+        .action-btn {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .action-btn:hover {
+            background: #e2e8f0;
+            transform: translateY(-2px);
+        }
+
+        .action-btn i {
+            font-size: 1.5rem;
+            color: #3b82f6;
+        }
+
+        .action-btn span {
+            font-size: 0.75rem;
+            text-align: center;
+            color: #64748b;
+        }
+
+        .election-timeline {
+            position: relative;
+            padding-left: 1.5rem;
+        }
+
+        .election-timeline::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background-color: #e2e8f0;
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        .timeline-marker {
+            position: absolute;
+            left: -1.625rem;
+            top: 0.25rem;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: #94a3b8;
+            border: 2px solid white;
+        }
+
+        .timeline-marker.ongoing {
+            background-color: #3b82f6;
+        }
+
+        .timeline-marker.upcoming {
+            background-color: #f59e0b;
+        }
+
+        .timeline-marker.completed {
+            background-color: #94a3b8;
+        }
+
+        .timeline-content h4 {
+            margin: 0 0 0.25rem 0;
+            color: #1e293b;
+        }
+
+        .timeline-content p {
+            margin: 0 0 0.5rem 0;
+            color: #64748b;
+            font-size: 0.875rem;
+        }
+
+        .timeline-meta {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 0.5rem;
+            font-size: 0.75rem;
+            color: #94a3b8;
+        }
+
+        .timeline-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-small {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.75rem;
+            background: #f1f5f9;
+            border: none;
+            border-radius: 0.25rem;
+            cursor: pointer;
+            color: #64748b;
+        }
+
+        .health-metrics {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .metric {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .metric-label {
+            width: 100px;
+            font-size: 0.875rem;
+            color: #64748b;
+        }
+
+        .metric-bar {
+            flex: 1;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .metric-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #10b981 0%, #34d399 100%);
+            border-radius: 4px;
+        }
+
+        .metric-value {
+            width: 40px;
+            text-align: right;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #10b981;
+        }
+
+        /* Data Tables */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 0.75rem;
+            overflow: hidden;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+        }
+
+        .data-table th {
+            background: #f8fafc;
+            padding: 0.75rem 1rem;
+            text-align: left;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .data-table td {
+            padding: 1rem;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 0.875rem;
+            color: #1e293b;
+        }
+
+        .data-table tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .data-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+         .loading-row, .error-row, .empty-row {
+            text-align: center;
+            color: #94a3b8;
+            padding: 2rem !important;
+        }
+        .error-row {
+            color: #ef4444;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.25rem;
+        }
+
+        .btn-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 0.25rem;
+            border: none;
+            background: #f1f5f9;
+            color: #64748b;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-icon:hover {
+            background: #e2e8f0;
+            color: #1e293b;
+        }
+
+        .btn-icon.danger:hover {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .btn-icon.hidden {
+            display: none;
+        }
+
+        /* Blocks View */
+        .blocks-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1rem;
+        }
+
+        .block-card {
+            background: white;
+            border-radius: 0.75rem;
+            padding: 1rem;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+        }
+
+        .block-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .block-header h4 {
+            margin: 0;
+            color: #1e293b;
+        }
+
+        .block-time {
+            font-size: 0.75rem;
+            color: #94a3b8;
+        }
+
+        .block-hash {
+            margin-bottom: 0.75rem;
+        }
+
+        .block-hash span {
+            display: block;
+            font-size: 0.75rem;
+            color: #64748b;
+            margin-bottom: 0.25rem;
+        }
+
+        .block-hash code {
+            font-family: 'Courier New', monospace;
+            font-size: 0.875rem;
+            word-break: break-all;
+        }
+
+        .block-details {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .detail {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-size: 0.75rem;
+            color: #64748b;
+        }
+
+        .block-actions {
+            text-align: center;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 3rem;
+            color: #94a3b8;
+        }
+
+        .no-data i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: #e2e8f0;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 3rem;
+            color: #94a3b8;
+        }
+
+        .no-results i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: #e2e8f0;
+        }
+
+        /* System Notifications */
+        .system-notifications {
+            position: fixed;
+            bottom: 1rem;
+            right: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            z-index: 1000;
+        }
+
+        .notification {
+            padding: 1rem 1.5rem;
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            animation: slideInRight 0.3s ease-out;
+        }
+
+        .notification.success {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #86efac;
+        }
+
+        .notification.error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+
+        .notification.info {
+            background: #dbeafe;
+            color: #1e40af;
+            border: 1px solid #93c5fd;
+        }
+
+        .notification button {
+            background: none;
+            border: none;
+            color: inherit;
+            cursor: pointer;
+            margin-left: auto;
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* Modal specific styles */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            padding: 1rem;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 0.75rem;
+            max-width: 500px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: #94a3b8;
+            cursor: pointer;
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .modal-footer {
+            padding: 1.5rem;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.5rem;
+        }
+
+        /* Form styles */
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.25rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #374151;
+        }
+
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 0.5rem 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.375rem;
+            font-size: 0.875rem;
+        }
+
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Block detail view */
+        .block-detail-view {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .detail-group h4 {
+            margin: 0 0 1rem 0;
+            color: #1e293b;
+            font-size: 1rem;
+        }
+
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .detail-item:last-child {
+            border-bottom: none;
+        }
+
+        .block-hash-full {
+            word-break: break-all;
+            font-family: 'Courier New', monospace;
+            font-size: 0.75rem;
+            color: #64748b;
+        }
+
+        .transactions-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .transaction-item {
+            background: #f8fafc;
+            border-radius: 0.5rem;
+            padding: 0.75rem;
+        }
+
+        .tx-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .tx-id {
+            font-family: 'Courier New', monospace;
+            font-size: 0.75rem;
+            color: #64748b;
+        }
+
+        .tx-time {
+            font-size: 0.75rem;
+            color: #94a3b8;
+        }
+
+        .tx-field {
+            font-size: 0.875rem;
+            color: #64748b;
+        }
+
+        .tx-field span {
+            color: #94a3b8;
+        }
+
+        /* Search results */
+        .info-message {
+            text-align: center;
+            padding: 2rem;
+            color: #94a3b8;
+            font-style: italic;
+        }
+
+        .loading-search {
+            text-align: center;
+            padding: 2rem;
+            color: #94a3b8;
+        }
+
+        .search-results {
+            margin-top: 1rem;
+        }
+
+        .search-result {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: #f8fafc;
+            border-radius: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .result-info h4 {
+            margin: 0 0 0.25rem 0;
+            color: #1e293b;
+        }
+
+        .result-info p {
+            margin: 0;
+            font-size: 0.875rem;
+            color: #64748b;
+        }
+
+        .log-action {
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .log-action.error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .log-action.info {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .results-summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .results-trend-canvas {
+            width: 100%;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.5rem;
+            background: #f8fafc;
+        }
+
+        .transactions-table-container {
+            background: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .help-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .help-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            color: #475569;
+        }
+
+        .btn-block-help {
+            width: 100%;
+            margin-bottom: 0.75rem;
+            justify-content: center;
+        }
+
+        .btn-block-help:last-child {
+            margin-bottom: 0;
+        }
+    </style>
+</body>
+</html>

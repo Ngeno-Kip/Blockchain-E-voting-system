@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Candidate Dashboard - BlockVote</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="js/api-helper.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-left">
+            <div class="brand">
+                <i class="fas fa-user-tie"></i>
+                <span>BlockVote Candidate</span>
+            </div>
+        </div>
+        <div class="nav-right">
+            <div class="user-info">
+                <span id="candidate-name">Loading...</span>
+                <button onclick="logoutCandidate()" class="btn-logout">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        <sidebar class="sidebar">
+            <nav class="sidebar-menu">
+                <button class="menu-item active" data-panel="overview" onclick="switchPanel('overview', event)">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Dashboard Overview</span>
+                </button>
+                <button class="menu-item" data-panel="campaign" onclick="switchPanel('campaign', event)">
+                    <i class="fas fa-bullhorn"></i>
+                    <span>Campaign Info</span>
+                </button>
+                <button class="menu-item" data-panel="votes" onclick="switchPanel('votes', event)">
+                    <i class="fas fa-poll"></i>
+                    <span>Vote Results</span>
+                </button>
+                <button class="menu-item" data-panel="analytics" onclick="switchPanel('analytics', event)">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>Analytics</span>
+                </button>
+                <button class="menu-item" data-panel="profile" onclick="switchPanel('profile', event)">
+                    <i class="fas fa-user-circle"></i>
+                    <span>Profile</span>
+                </button>
+            </nav>
+        </sidebar>
+
+        <main class="main-content">
+            <!-- Dashboard Overview -->
+            <section class="panel" id="panel-overview">
+                <div class="panel-header">
+                    <h2><i class="fas fa-chart-line"></i> Dashboard Overview</h2>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-vote-yea"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>Total Votes</h3>
+                            <p class="stat-value" id="total-votes">0</p>
+                            <small id="vote-percentage">0% of votes</small>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-chain"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>Blockchain Blocks</h3>
+                            <p class="stat-value" id="blockchain-blocks">0</p>
+                            <small>Verified blocks</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Vote Chart -->
+                <div class="chart-container" style="margin-top: 2rem;">
+                    <h3><i class="fas fa-chart-pie"></i> Vote Distribution</h3>
+                    <canvas id="voteChart"></canvas>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="activity-section" style="margin-top: 2rem;">
+                    <h3><i class="fas fa-history"></i> Recent Activity</h3>
+                    <div class="activity-list" id="activity-list">
+                        <p>Loading activity...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Campaign Info -->
+            <section class="panel hidden" id="panel-campaign">
+                <div class="panel-header">
+                    <h2><i class="fas fa-bullhorn"></i> Campaign Information</h2>
+                </div>
+
+                <div class="campaign-card">
+                    <div class="campaign-header">
+                        <h3 id="campaign-name">Loading...</h3>
+                        <span id="campaign-party" class="badge badge-primary">Party</span>
+                    </div>
+
+                    <div class="campaign-details">
+                        <div class="detail-group">
+                            <label>Party Affiliation:</label>
+                            <p id="campaign-party-full">Loading...</p>
+                        </div>
+
+                        <div class="detail-group">
+                            <label>Email:</label>
+                            <p id="campaign-email">Loading...</p>
+                        </div>
+
+                        <div class="detail-group">
+                            <label>Phone:</label>
+                            <p id="campaign-phone">Loading...</p>
+                        </div>
+
+                        <div class="detail-group">
+                            <label>Campaign Vision & Goals:</label>
+                            <p id="campaign-vision" style="white-space: pre-wrap;">Loading...</p>
+                        </div>
+
+                        <div class="detail-group">
+                            <label>Experience & Qualifications:</label>
+                            <p id="campaign-experience" style="white-space: pre-wrap;">Loading...</p>
+                        </div>
+
+                        <div class="detail-group">
+                            <label>Registration Status:</label>
+                            <p>
+                                <span id="campaign-status" class="badge badge-success">Verified</span>
+                                <small id="verification-date">Date: Loading...</small>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Vote Results -->
+            <section class="panel hidden" id="panel-votes">
+                <div class="panel-header">
+                    <h2><i class="fas fa-poll"></i> Vote Results</h2>
+                </div>
+
+                <div class="results-container">
+                    <div class="result-card" id="results-placeholder">
+                        <p>Loading results...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Analytics -->
+            <section class="panel hidden" id="panel-analytics">
+                <div class="panel-header">
+                    <h2><i class="fas fa-chart-bar"></i> Campaign Analytics</h2>
+                </div>
+
+                <div class="analytics-grid">
+                    <div class="analytics-card">
+                        <h3><i class="fas fa-line-chart"></i> Vote Trend</h3>
+                        <canvas id="trendChart"></canvas>
+                    </div>
+
+                    <div class="analytics-card">
+                        <h3><i class="fas fa-map"></i> Geographic Distribution</h3>
+                        <div id="geo-data">
+                            <p>Loading geographic data...</p>
+                        </div>
+                    </div>
+
+                    <div class="analytics-card">
+                        <h3><i class="fas fa-clock"></i> Peak Voting Times</h3>
+                        <div id="time-data">
+                            <p>Loading time data...</p>
+                        </div>
+                    </div>
+
+                    <div class="analytics-card">
+                        <h3><i class="fas fa-users"></i> Voter Demographics</h3>
+                        <div id="demo-data">
+                            <p>Loading demographic data...</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Profile -->
+            <section class="panel hidden" id="panel-profile">
+                <div class="panel-header">
+                    <h2><i class="fas fa-user-circle"></i> Candidate Profile</h2>
+                </div>
+
+                <div class="profile-container">
+                    <div class="profile-card">
+                        <h3>Eligibility Status</h3>
+                        <div class="eligibility-list">
+                            <div class="eligibility-item">
+                                <i class="fas fa-graduation-cap"></i>
+                                <span>BSc Degree:</span>
+                                <strong id="profile-degree">✓ Verified</strong>
+                            </div>
+                            <div class="eligibility-item">
+                                <i class="fas fa-birthday-cake"></i>
+                                <span>Age:</span>
+                                <strong id="profile-age">✓ 21+</strong>
+                            </div>
+                            <div class="eligibility-item">
+                                <i class="fas fa-heart"></i>
+                                <span>Good Conduct:</span>
+                                <strong id="profile-conduct">✓ Verified</strong>
+                            </div>
+                            <div class="eligibility-item">
+                                <i class="fas fa-users"></i>
+                                <span>Party Membership:</span>
+                                <strong id="profile-party">Loading...</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="profile-card">
+                        <h3>Registration Details</h3>
+                        <div class="detail-group">
+                            <label>Candidate ID:</label>
+                            <p id="profile-id">Loading...</p>
+                        </div>
+                        <div class="detail-group">
+                            <label>Registration Date:</label>
+                            <p id="profile-reg-date">Loading...</p>
+                        </div>
+                        <div class="detail-group">
+                            <label>Payment Status:</label>
+                            <p><span id="profile-payment" class="badge badge-success">Paid - 1000 USD</span></p>
+                        </div>
+                        <div class="detail-group">
+                            <label>Account Status:</label>
+                            <p><span id="profile-account-status" class="badge badge-success">Active</span></p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <script>
+        let candidateData = null;
+        let candidateProfile = null;
+        let voteChart = null;
+        let trendChart = null;
+
+        function getApiUrl(endpoint) {
+            return '../api/' + endpoint;
+        }
+
+        function asText(value, fallback = 'N/A') {
+            const text = String(value ?? '').trim();
+            return text === '' ? fallback : text;
+        }
+
+        function asDateText(value) {
+            const parsed = new Date(value);
+            if (Number.isNaN(parsed.getTime())) {
+                return 'N/A';
+            }
+            return parsed.toLocaleString();
+        }
+
+        function getStatusBadgeClass(statusValue) {
+            const normalized = String(statusValue ?? '').trim().toLowerCase();
+            if (normalized === 'verified' || normalized === 'approved' || normalized === 'active' || normalized === 'completed') {
+                return 'badge badge-success';
+            }
+            if (normalized === 'pending' || normalized === 'scheduled') {
+                return 'badge badge-primary';
+            }
+            if (normalized === 'rejected' || normalized === 'failed' || normalized === 'inactive') {
+                return 'badge badge-danger';
+            }
+            return 'badge badge-primary';
+        }
+
+        function checkCandidateAuth() {
+            const candidateId = sessionStorage.getItem('candidate_id');
+            if (!candidateId) {
+                window.location.href = 'candidate-register.html';
+                return false;
+            }
+            return true;
+        }
+
+        function switchPanel(panelName, eventRef = null) {
+            // Hide all panels
+            document.querySelectorAll('.panel').forEach(p => p.classList.add('hidden'));
+            document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
+
+            // Show selected panel
+            document.getElementById(`panel-${panelName}`).classList.remove('hidden');
+            const selectedMenuItem = eventRef && eventRef.target
+                ? eventRef.target.closest('.menu-item')
+                : document.querySelector(`.menu-item[data-panel="${panelName}"]`);
+            if (selectedMenuItem) {
+                selectedMenuItem.classList.add('active');
+            }
+
+            // Load specific data for the panel
+            if (panelName === 'votes') {
+                loadVoteResults();
+            } else if (panelName === 'campaign') {
+                loadCampaignInfo();
+            } else if (panelName === 'analytics') {
+                loadAnalytics();
+            } else if (panelName === 'profile') {
+                loadProfile();
+            }
+        }
+
+        async function loadCandidateData() {
+            try {
+                // First, try to get candidate data from server session
+                const response = await fetch(getApiUrl('candidate-auth.php?action=check_candidate_session'), {
+                    method: 'POST',
+                    credentials: 'include',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    candidateData = data.data;
+                    // Update sessionStorage with the latest data
+                    sessionStorage.setItem('candidate_id', candidateData.candidate_id);
+                    sessionStorage.setItem('candidate_name', candidateData.full_name);
+                    document.getElementById('candidate-name').textContent = candidateData.full_name;
+                    
+                    // Load dashboard overview and candidate profile sections
+                    await Promise.all([
+                        loadDashboardOverview(),
+                        loadCampaignInfo(),
+                        loadProfile()
+                    ]);
+                } else {
+                    // If server session not found, create basic candidate object from sessionStorage
+                    const candidateId = sessionStorage.getItem('candidate_id');
+                    const candidateName = sessionStorage.getItem('candidate_name');
+                    
+                    if (candidateId && candidateName) {
+                        // Build temporary candidate object
+                        candidateData = {
+                            candidate_id: candidateId,
+                            full_name: candidateName
+                        };
+                        document.getElementById('candidate-name').textContent = candidateName;
+                        await Promise.all([
+                            loadDashboardOverview(),
+                            loadCampaignInfo(),
+                            loadProfile()
+                        ]);
+                    } else {
+                        logoutCandidate();
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading candidate data:', error);
+                // Fallback: check if we have sessionStorage data
+                const candidateId = sessionStorage.getItem('candidate_id');
+                const candidateName = sessionStorage.getItem('candidate_name');
+                
+                if (candidateId && candidateName) {
+                    candidateData = {
+                        candidate_id: candidateId,
+                        full_name: candidateName
+                    };
+                    document.getElementById('candidate-name').textContent = candidateName;
+                    await Promise.all([
+                        loadDashboardOverview(),
+                        loadCampaignInfo(),
+                        loadProfile()
+                    ]);
+                } else {
+                    logoutCandidate();
+                }
+            }
+        }
+
+        async function loadDashboardOverview() {
+            try {
+                const response = await fetch(getApiUrl('candidates.php?action=get_stats'), {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ candidate_id: sessionStorage.getItem('candidate_id') })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    const stats = data.data;
+                    
+                    document.getElementById('total-votes').textContent = stats.total_votes || 0;
+                    document.getElementById('blockchain-blocks').textContent = stats.blockchain_blocks || 0;
+
+                    const votePercentage = stats.total_voters > 0 
+                        ? Math.round((stats.total_votes / stats.total_voters) * 100) 
+                        : 0;
+                    document.getElementById('vote-percentage').textContent = `${votePercentage}% of votes`;
+
+                    // Initialize vote chart
+                    initVoteChart(stats.votes_by_candidate || []);
+                    loadRecentActivity();
+                }
+            } catch (error) {
+                console.error('Error loading dashboard:', error);
+                document.getElementById('total-votes').textContent = '0';
+                document.getElementById('blockchain-blocks').textContent = '0';
+                document.getElementById('vote-percentage').textContent = '0% of votes';
+            }
+        }
+
+        async function getCandidateProfile(forceRefresh = false) {
+            if (candidateProfile && !forceRefresh) {
+                return candidateProfile;
+            }
+
+            try {
+                const response = await fetch(getApiUrl('candidates.php?action=get_candidate_profile'), {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ candidate_id: sessionStorage.getItem('candidate_id') })
+                });
+                const data = await response.json();
+
+                if (data.success && data.data) {
+                    candidateProfile = data.data;
+                    return candidateProfile;
+                }
+            } catch (error) {
+                console.error('Error loading candidate profile:', error);
+            }
+
+            return null;
+        }
+
+        function renderCampaignInfo(profile) {
+            const source = profile || candidateData || {};
+            const verificationStatus = asText(source.verification_status, 'pending').toLowerCase();
+            const verificationDate = source?.ballot_entry?.approved_at || source.updated_at || source.created_at;
+            const party = asText(source.party, 'Independent');
+
+            document.getElementById('campaign-name').textContent = asText(source.full_name, 'Candidate');
+            document.getElementById('campaign-party').textContent = party;
+            document.getElementById('campaign-party-full').textContent = party;
+            document.getElementById('campaign-email').textContent = asText(source.email, 'Not provided');
+            document.getElementById('campaign-phone').textContent = asText(source.phone, 'Not provided');
+            document.getElementById('campaign-vision').textContent = asText(source.campaign_vision, 'Campaign vision has not been provided yet.');
+            document.getElementById('campaign-experience').textContent = asText(source.experience, 'Experience details have not been provided yet.');
+
+            const statusEl = document.getElementById('campaign-status');
+            statusEl.className = getStatusBadgeClass(verificationStatus);
+            statusEl.textContent = asText(verificationStatus, 'pending');
+
+            document.getElementById('verification-date').textContent = 'Date: ' + asDateText(verificationDate);
+        }
+
+        async function loadCampaignInfo() {
+            const profile = await getCandidateProfile();
+            renderCampaignInfo(profile);
+        }
+
+        function initVoteChart(voteData) {
+            const ctx = document.getElementById('voteChart').getContext('2d');
+            
+            if (voteChart) {
+                voteChart.destroy();
+            }
+
+            voteChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: voteData.map(v => v.candidate_name),
+                    datasets: [{
+                        data: voteData.map(v => v.vote_count),
+                        backgroundColor: [
+                            '#3b82f6',
+                            '#10b981',
+                            '#f59e0b',
+                            '#ef4444',
+                            '#8b5cf6'
+                        ],
+                        borderColor: '#ffffff',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        async function loadRecentActivity() {
+            try {
+                const response = await fetch(getApiUrl('candidates.php?action=get_activity'), {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ candidate_id: sessionStorage.getItem('candidate_id') })
+                });
+
+                const data = await response.json();
+
+                if (data.success && data.data.length > 0) {
+                    const activityHtml = data.data.map(activity => `
+                        <div class="activity-item">
+                            <div class="activity-icon">
+                                <i class="fas fa-${getActivityIcon(activity.type)}"></i>
+                            </div>
+                            <div class="activity-content">
+                                <p><strong>${activity.description}</strong></p>
+                                <small>${new Date(activity.timestamp).toLocaleString()}</small>
+                            </div>
+                        </div>
+                    `).join('');
+
+                    document.getElementById('activity-list').innerHTML = activityHtml;
+                }
+            } catch (error) {
+                console.error('Error loading activity:', error);
+            }
+        }
+
+        function getActivityIcon(type) {
+            const icons = {
+                'vote': 'poll',
+                'verification': 'check-circle',
+                'login': 'sign-in-alt',
+                'update': 'edit'
+            };
+            return icons[type] || 'info-circle';
+        }
+
+        async function loadVoteResults() {
+            try {
+                const response = await fetch(getApiUrl('candidates.php?action=get_vote_results'), {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ candidate_id: sessionStorage.getItem('candidate_id') })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    const resultsHtml = data.data.candidates.map(candidate => {
+                        const percentage = data.data.total_votes > 0 
+                            ? Math.round((candidate.votes / data.data.total_votes) * 100) 
+                            : 0;
+
+                        return `
+                            <div class="result-item">
+                                <div class="result-header">
+                                    <h4>${candidate.name}</h4>
+                                    <span class="result-party">${candidate.party}</span>
+                                </div>
+                                <div class="result-bar">
+                                    <div class="result-fill" style="width: ${percentage}%"></div>
+                                </div>
+                                <div class="result-stats">
+                                    <span class="votes">${candidate.votes} votes</span>
+                                    <span class="percentage">${percentage}%</span>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+
+                    document.getElementById('results-placeholder').innerHTML = 
+                        `<div class="results-header"><p>Total Votes: ${data.data.total_votes}</p></div>` + resultsHtml;
+                }
+            } catch (error) {
+                console.error('Error loading results:', error);
+            }
+        }
+
+        async function loadAnalytics() {
+            // Placeholder for analytics data
+            // In real implementation, would fetch from API
+            const geoHtml = `
+                <div class="geo-item">
+                    <span>Constituency A: 45 votes</span>
+                    <div class="mini-bar" style="width: 45%"></div>
+                </div>
+                <div class="geo-item">
+                    <span>Constituency B: 38 votes</span>
+                    <div class="mini-bar" style="width: 38%"></div>
+                </div>
+            `;
+            document.getElementById('geo-data').innerHTML = geoHtml;
+        }
+
+        async function loadProfile() {
+            const profile = await getCandidateProfile();
+            const source = profile || candidateData || {};
+            const hasBsc = source.has_bsc_degree === 1 || source.has_bsc_degree === true || String(source.has_bsc_degree) === '1';
+            const goodConduct = source.good_conduct === 1 || source.good_conduct === true || String(source.good_conduct) === '1';
+            const ageValue = Number(source.age);
+
+            document.getElementById('profile-id').textContent = asText(source.candidate_id, sessionStorage.getItem('candidate_id') || 'N/A');
+            document.getElementById('profile-reg-date').textContent = asDateText(source.created_at);
+            document.getElementById('profile-party').textContent = asText(source.party, 'Independent');
+
+            document.getElementById('profile-degree').textContent = hasBsc ? 'Verified' : 'Pending';
+            document.getElementById('profile-age').textContent = Number.isFinite(ageValue) && ageValue > 0 ? `${ageValue} years` : 'N/A';
+            document.getElementById('profile-conduct').textContent = goodConduct ? 'Verified' : 'Pending';
+
+            const paymentStatus = asText(source.payment_status, 'pending').toLowerCase();
+            const paymentEl = document.getElementById('profile-payment');
+            paymentEl.className = getStatusBadgeClass(paymentStatus);
+            paymentEl.textContent = paymentStatus;
+
+            const accountStatus = asText(source.verification_status, 'pending').toLowerCase();
+            const accountEl = document.getElementById('profile-account-status');
+            accountEl.className = getStatusBadgeClass(accountStatus);
+            accountEl.textContent = accountStatus;
+        }
+
+        function logoutCandidate() {
+            sessionStorage.removeItem('candidate_id');
+            sessionStorage.removeItem('candidate_name');
+            window.location.href = 'candidate-register.html';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (checkCandidateAuth()) {
+                loadCandidateData();
+            }
+        });
+    </script>
+
+    <style>
+        .dashboard-container {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            min-height: calc(100vh - 60px);
+            background: var(--bg-color);
+        }
+
+        .sidebar {
+            background: white;
+            border-right: 1px solid var(--border-color);
+            padding: 2rem 0;
+            position: sticky;
+            top: 60px;
+            height: calc(100vh - 60px);
+            overflow-y: auto;
+        }
+
+        .sidebar-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+
+        .menu-item {
+            background: none;
+            border: none;
+            padding: 1rem 1.5rem;
+            text-align: left;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: var(--text-color);
+            border-left: 4px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .menu-item:hover,
+        .menu-item.active {
+            background: var(--light-color);
+            color: var(--primary-color);
+            border-left-color: var(--primary-color);
+        }
+
+        .main-content {
+            padding: 2rem;
+        }
+
+        .panel-header {
+            margin-bottom: 2rem;
+        }
+
+        .panel-header h2 {
+            color: var(--primary-color);
+            font-size: 1.8rem;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            border-radius: 999px;
+            padding: 0.25rem 0.65rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: capitalize;
+        }
+
+        .badge-primary {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .badge-success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .badge-danger {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            border-left: 4px solid var(--primary-color);
+            display: flex;
+            gap: 1.5rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .stat-icon {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 60px;
+        }
+
+        .stat-content h3 {
+            color: var(--gray-color);
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--text-color);
+            margin-bottom: 0.25rem;
+        }
+
+        .chart-container {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .chart-container h3 {
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+
+        .activity-section {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .activity-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .activity-item {
+            display: flex;
+            gap: 1rem;
+            padding: 1rem;
+            background: var(--light-color);
+            border-radius: 0.5rem;
+        }
+
+        .activity-icon {
+            color: var(--primary-color);
+            font-size: 1.25rem;
+            min-width: 40px;
+            display: flex;
+            align-items: center;
+        }
+
+        .activity-content p {
+            margin: 0;
+        }
+
+        .activity-content small {
+            color: var(--gray-color);
+        }
+
+        .campaign-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .campaign-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .campaign-header h3 {
+            color: var(--primary-color);
+            margin: 0;
+        }
+
+        .campaign-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .detail-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .detail-group label {
+            display: block;
+            font-weight: 600;
+            color: var(--text-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .detail-group p {
+            color: var(--gray-color);
+            margin: 0;
+        }
+
+        .results-header {
+            margin-bottom: 1.5rem;
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .result-item {
+            margin-bottom: 2rem;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .result-bar {
+            height: 30px;
+            background: var(--light-color);
+            border-radius: 0.5rem;
+            overflow: hidden;
+        }
+
+        .result-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #3b82f6, #10b981);
+            transition: width 0.3s ease;
+        }
+
+        .result-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .profile-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .profile-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .eligibility-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .eligibility-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: var(--light-color);
+            border-radius: 0.5rem;
+        }
+
+        .eligibility-item i {
+            color: var(--primary-color);
+            font-size: 1.25rem;
+        }
+
+        .panel.hidden {
+            display: none;
+        }
+    </style>
+</body>
+</html>

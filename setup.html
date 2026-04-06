@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html>
+**Last Updated:** January 2026---5. Verify file permissions (readable by Apache)4. Check browser console for specific error messages3. Ensure ports 80 (Apache) and 3306 (MySQL) are available2. Check all files are in correct directories1. Verify Apache and MySQL are runningIf issues persist:## Support- "JSON parsing error" ✗ (API not responding - check server)- "Failed to fetch" ✗ (Check protocol - use HTTP)- "API URL helper initialized" ✓ (Good - helper loaded)**Common Console Messages:**4. Screenshots of errors help troubleshooting3. Look for error messages2. Go to **Console** tab1. Press `F12` to open Developer Tools**Check Browser Console (F12):**## Getting Help5. **Session timeout** is recommended for production4. **API folder** should not be directly accessible via web3. **Never expose** `config/database.php` to the web2. **Change default admin password** immediately1. **Always use HTTPS** in production## Security Notes- `blocks.php` - Blockchain queries- `admin.php` - Admin functions (manage elections, voters, view results)- `vote.php` - Voting (submit vote, verify vote)- `auth.php` - Authentication (register, login, logout, check_session)All API endpoints are relative to `/api/`:## API Endpoints| Setup | `http://localhost/voting_system/public/setup.html` || Admin | `http://localhost/voting_system/public/admin.html` || Voting | `http://localhost/voting_system/public/vote.html` || Login | `http://localhost/voting_system/public/login.html` || Register | `http://localhost/voting_system/public/register.html` || Home | `http://localhost/voting_system/public/` ||------|-----|| Page | URL |## Development URLs⚠️ **IMPORTANT:** Change the admin password after first login!```Password: Admin123!Email: admin@votingsystem.local```**Admin User (Auto-created during setup):**## Default Credentials- **CORS:** Properly configured (handled by api-helper.js)- **Cookies:** Must be enabled for sessions- **JavaScript:** Must be enabled- **Recommended:** Chrome, Firefox, Safari, Edge (latest versions)## Browser Requirements```└── STARTUP_GUIDE.md            # This file├── setup-api.php               # Backend setup script││   └── schema.sql              # Database tables├── database/││   └── Blockchain.php          # Blockchain logic│   ├── Validator.php           # Input validation│   ├── Cryptography.php        # Encryption/decryption├── core/││   └── database.php            # Database connection├── config/││   └── admin.php               # Admin API│   ├── vote.php                # Voting API│   ├── auth.php                # Authentication API├── api/                         # Not accessible from web││       └── style.css           # Stylesheet│   └── css/│   │   └── server.js           # Server utilities│   │   ├── api-helper.js       # API URL helper│   │   ├── MAIN.JS             # Main application script│   ├── js/│   ├── setup.html              # Database setup│   ├── admin.html              # Admin dashboard│   ├── vote.html               # Voting interface│   ├── login.html              # Login page│   ├── register.html           # Voter registration│   ├── index.html              # Home page├── public/                      # Publicly accessiblevoting_system/```## File Structure3. Ensure you're accessing via HTTP not file://2. Check browser console (F12) for errors1. Verify browser has JavaScript enabled**Fix:****Error:** Nothing displays on setup.html### Setup Page Blank3. Update your access URL accordingly2. Or change Apache port in XAMPP settings1. Close other applications using port 80**Fix:****Error:** Apache won't start### Port Already in Use3. Run setup.html again2. Click "Start" next to MySQL1. Open XAMPP Control Panel**Fix:****Error:** "Database connection failed"### MySQL Not Running3. Click "Start" if not running2. Ensure Apache has a green checkmark and status says "Running"1. Open XAMPP Control Panel**Fix:****Error:** Cannot reach `http://localhost`### Apache Not Running## Common Issues| 404 errors | File not found | Check Apache is running || CORS errors | Wrong protocol | Use HTTP instead of file:// || "Your account is pending verification" | Voter not approved | Admin must verify account || "Database connection failed" | DB not initialized | Run setup.html || "Failed to fetch" | file:// protocol | Use `http://localhost/...` ||-------|-------|----------|| Error | Cause | Solution |## Error Messages & Solutions3. Double-click to open```start http://localhost/voting_system/public/@echo off```batch2. Paste this code:1. Create a file: `run-voting-system.bat`**Option 3: Create Shortcut**3. Navigate to voting_system folder2. Click the "Admin" button next to Apache1. Open XAMPP Control Panel**Option 2: Using XAMPP Dashboard**3. Press Enter2. Type: `http://localhost/voting_system/public/`1. Open your browser**Option 1: Type in Address Bar**### How to Access Correctly```http://localhost/voting_system/public/```Access the application through Apache:### SolutionThe error occurs when the HTML file is opened with `file://` protocol instead of `http://`.### Root Cause## Troubleshooting "Failed to fetch" Errors- After registration, admin must verify the voter- Fill in voter information- Navigate to **Register** page### Step 4: Register Voters- Password: `Admin123!`- Email: `admin@votingsystem.local`**Admin Account (created during setup):**### Step 3: Login4. You'll be redirected to home page3. Wait for completion message2. Click **"Start Database Setup"**1. Go to: `http://localhost/voting_system/public/setup.html`### Step 2: Initialize Database3. Click **Start** next to **MySQL**2. Click **Start** next to **Apache**1. Open **XAMPP Control Panel**### Step 1: Start XAMPP## Setup Instructions```file:///C:/xampp/htdocs/voting_system/public/register.html```#### Wrong Way ✗```http://localhost/voting_system/public/```#### Correct Way ✓The system **MUST** be accessed through Apache/XAMPP via HTTP, not by opening files directly.### ✅ CRITICAL: Must Use Web Server (Apache/XAMPP)## Quick Start<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blockchain Voting System - Setup</title>
+    <script src="js/api-helper.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+                'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+                sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        .status-list {
+            list-style: none;
+            margin-bottom: 30px;
+        }
+        
+        .status-item {
+            padding: 12px;
+            margin-bottom: 8px;
+            background: #f5f5f5;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .status-item.success {
+            background: #dcfce7;
+            color: #166534;
+        }
+        
+        .status-item.error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        
+        .status-item.pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        
+        .status-icon {
+            font-size: 18px;
+            min-width: 24px;
+        }
+        
+        .button {
+            width: 100%;
+            padding: 12px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-bottom: 10px;
+        }
+        
+        .button:hover {
+            background: #764ba2;
+        }
+        
+        .button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .message {
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+        
+        .message.success {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #86efac;
+        }
+        
+        .message.error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+        
+        .info-box {
+            background: #eff6ff;
+            border-left: 4px solid #3b82f6;
+            padding: 12px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>
+            <span>🗳️</span>
+            <span>BlockVote Setup</span>
+        </h1>
+        <p class="subtitle">Initialize the Blockchain Voting System Database</p>
+        
+        <div id="message"></div>
+        
+        <ul class="status-list" id="status-list">
+            <li class="status-item pending">
+                <span class="status-icon">⏳</span>
+                <span>Database Connection</span>
+            </li>
+            <li class="status-item pending">
+                <span class="status-icon">⏳</span>
+                <span>Creating Tables</span>
+            </li>
+            <li class="status-item pending">
+                <span class="status-icon">⏳</span>
+                <span>Admin User Setup</span>
+            </li>
+        </ul>
+        
+        <div class="info-box">
+            <strong>📝 Default Admin Credentials:</strong><br>
+            Email: admin@votingsystem.local<br>
+            Password: Admin123!
+        </div>
+        
+        <button class="button" id="setupBtn" onclick="runSetup()">Start Database Setup</button>
+        <button class="button" style="background: #6b7280;" onclick="goHome()">Go to Home</button>
+    </div>
+
+    <script>
+        function getSetupApiUrl() {
+            if (typeof window.getProjectRootUrl === 'function') {
+                return window.getProjectRootUrl() + 'setup-api.php';
+            }
+
+            if (window.location.protocol === 'file:') {
+                return 'http://localhost/voting_system/setup-api.php';
+            }
+
+            return '../setup-api.php';
+        }
+
+        async function runSetup() {
+            const btn = document.getElementById('setupBtn');
+            btn.disabled = true;
+            btn.textContent = 'Setting up...';
+            
+            try {
+                const response = await fetch(getSetupApiUrl(), {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ action: 'setup_database' })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showMessage('success', result.message || 'Database setup completed successfully!');
+                    updateStatus(result.status || {});
+                    btn.textContent = 'Setup Complete - Redirecting...';
+                    
+                    setTimeout(() => {
+                        window.location.href = 'index.html';
+                    }, 2000);
+                } else {
+                    showMessage('error', result.error || 'Setup failed. Please check your database configuration.');
+                    updateStatus(result.status || {});
+                    btn.disabled = false;
+                    btn.textContent = 'Retry Setup';
+                }
+            } catch (error) {
+                showMessage('error', 'Network error: ' + error.message);
+                btn.disabled = false;
+                btn.textContent = 'Retry Setup';
+            }
+        }
+        
+        function updateStatus(status) {
+            const items = document.querySelectorAll('.status-item');
+            if (status.database_connected !== undefined) {
+                items[0].className = 'status-item ' + (status.database_connected ? 'success' : 'error');
+                items[0].querySelector('.status-icon').textContent = status.database_connected ? '✓' : '✗';
+            }
+            if (status.tables_created !== undefined) {
+                items[1].className = 'status-item ' + (status.tables_created ? 'success' : 'error');
+                items[1].querySelector('.status-icon').textContent = status.tables_created ? '✓' : '✗';
+            }
+            if (status.admin_created !== undefined) {
+                items[2].className = 'status-item ' + (status.admin_created ? 'success' : 'error');
+                items[2].querySelector('.status-icon').textContent = status.admin_created ? '✓' : '✗';
+            }
+        }
+        
+        function showMessage(type, text) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.className = 'message ' + type;
+            messageDiv.textContent = text;
+        }
+        
+        function goHome() {
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>
